@@ -1,0 +1,2306 @@
+import streamlit as st
+st.set_page_config(page_title="BTS Analyser", layout="wide")
+
+# --- CDR = NEELA FIX, BTS = ORANGE FIX ---
+if "mode" not in st.session_state:
+    st.session_state.mode = "CDR"
+
+active_color = "#1E6BFF" if st.session_state.mode == "CDR" else "#FF7A00"
+
+st.markdown(f"""
+<style>
+/* Pehla button (CDR) hamesha NEELA */
+div[data-testid="stVerticalBlock"] > div:nth-child(2) div[data-testid="stHorizontalBlock"] > div:nth-child(1) div[data-testid="stButton"] > button {{
+    background: linear-gradient(90deg, #1E6BFF, #00C6FF) !important;
+    color: white !important;
+    border-radius: 12px !important;
+    font-weight: bold !important;
+    border: none !important;
+    padding: 12px 20px !important;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.20) !important;
+}}
+/* Dusra button (BTS) hamesha ORANGE */
+div[data-testid="stVerticalBlock"] > div:nth-child(2) div[data-testid="stHorizontalBlock"] > div:nth-child(2) div[data-testid="stButton"] > button {{
+    background: linear-gradient(90deg, #FF7A00, #FFB800) !important;
+    color: white !important;
+    border-radius: 12px !important;
+    font-weight: bold !important;
+    border: none !important;
+    padding: 12px 20px !important;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.20) !important;
+}}
+/* Nechy waly 5 Tabs */
+div[data-testid="stTabs"] button[role="tab"] {{
+    background-color: #F1F4F9 !important;
+    color: #555555 !important;
+    border-radius: 12px !important;
+    padding: 8px 18px !important;
+    font-weight: 600 !important;
+    border: 1px solid #D9DEE8 !important;
+}}
+/* Jo Tab SELECT ho */
+div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
+    background-color: {active_color} !important;
+    color: white !important;
+    border: 1px solid {active_color} !important;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.25) !important;
+    transform: scale(1.05) !important;
+}}
+div[data-testid="stDateInput"] input,
+div[data-testid="stTimeInput"] input {{
+    background: linear-gradient(135deg, #e0f2fe, #ffffff) !important;
+    border: 2px solid #38bdf8 !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 10px rgba(56,189,248,0.25) !important;
+}}
+
+div[data-testid="stCheckbox"] label {{
+    background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+    color: white !important;
+    padding: 10px 16px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 5px 0 #991b1b, 0 8px 15px rgba(0,0,0,0.25) !important;
+}}
+
+div[data-testid="stFileUploader"] section {{
+    background: linear-gradient(135deg, #fff7ed, #fef3c7) !important;
+    border: 3px dashed #f97316 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 6px 15px rgba(249,115,22,0.20) !important;
+}}
+
+div[data-testid="stFileUploader"] button {{
+    background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 10px 22px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 5px 0 #14532d, 0 8px 15px rgba(0,0,0,0.25) !important;
+}}
+div[data-testid="stFileUploader"] button:hover {{
+    transform: translateY(-2px) !important;
+}}
+/* --- Date / Start / End ke LABEL - rangin --- */
+div[data-testid="stDateInput"] label p,
+div[data-testid="stTimeInput"] label p {{
+    color: #1d4ed8 !important;
+    font-weight: 900 !important;
+    font-size: 16px !important;
+}}
+
+/* --- Date / Start / End ke DABAY - zyada rangin --- */
+div[data-testid="stDateInput"] div[data-baseweb="input"],
+div[data-testid="stTimeInput"] div[data-baseweb="input"] {{
+    background: linear-gradient(135deg, #dbeafe, #c4b5fd) !important;
+    border: 2.5px solid #7c3aed !important;
+    border-radius: 14px !important;
+    box-shadow: 0 5px 0 #4c1d95, 0 8px 15px rgba(124,58,237,0.30) !important;
+}}
+div[data-testid="stDateInput"] input,
+div[data-testid="stTimeInput"] input {{
+    background: transparent !important;
+    color: #1e1b4b !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
+}}
+
+/* --- Upload wala bara DABA - ab Purple / Pink --- */
+div[data-testid="stFileUploader"] section {{
+    background: linear-gradient(135deg, #fdf4ff, #fce7f3, #e0e7ff) !important;
+    border: 3px solid #d946ef !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 0 #a21caf, 0 10px 20px rgba(217,70,239,0.35) !important;
+}}
+div[data-testid="stFileUploader"] label p {{
+    color: #a21caf !important;
+    font-weight: 900 !important;
+    font-size: 16px !important;
+}}
+/* --- LOGIN + SIGNUP FULL BEAUTIFUL --- */
+.stApp {{
+    background: linear-gradient(135deg, #E8F0FF 0%, #FFF2E6 100%) !important;
+}}
+.stTextInput input {{
+    background-color: white !important;
+    border-radius: 12px !important;
+    border: 2px solid #D6E4FF !important;
+    padding: 12px 15px !important;
+    font-size: 16px !important;
+}}
+.stButton > button {{
+    background: linear-gradient(90deg, #1E6BFF, #FF7A00) !important;
+    color: white !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    padding: 12px 40px !important;
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow: 0 5px 15px rgba(30,107,255,0.35) !important;
+    width: 100% !important;
+}}
+/* Login / Signup wale Button */
+button[role="tab"] {{
+    background-color: white !important;
+    color: #1A2B4A !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    padding: 10px 20px !important;
+    border-radius: 12px !important;
+    border: 2px solid #D6E4FF !important;
+    margin-right: 8px !important;
+}}
+button[role="tab"][aria-selected="true"] {{
+    background: linear-gradient(90deg, #1E6BFF, #FF7A00) !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 5px 15px rgba(255,122,0,0.35) !important;
+}}
+</style>
+""", unsafe_allow_html=True)
+
+from supabase import create_client
+import random
+import hashlib
+from openpyxl.styles import PatternFill, Font, Alignment
+
+SUPABASE_URL = "https://qctbnewntgzeagfdafgx.supabase.co"
+SUPABASE_KEY = "sb_publishable_JvfMI_5erJ88oNY8Lvi1cw_30WNW4xx"
+supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+ADMIN_MOBILE = "03000508387"
+
+def hash_pass(p):
+    return hashlib.sha256(p.encode()).hexdigest()
+
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+    st.session_state.user = None
+
+# ===== SIRF LOGIN + SIGNUP + APPROVAL, BAS =====
+if not st.session_state.logged_in:
+    st.title("🔐 CDR-BTS Login")
+    tab1, tab2 = st.tabs(["Signup", "Login"])
+    with tab1:
+        name = st.text_input("Full Name", key="s_name")
+        mobile = st.text_input("Mobile Number", key="s_mobile")
+        cnic = st.text_input("CNIC Number", key="s_cnic")
+        password = st.text_input("Password", type="password", key="s_pass")
+        if st.button("Create Account"):
+            if not name or not mobile or not cnic or not password:
+                st.error("Fill all Fields")
+            else:
+                old = supabase.table("users").select("*").eq("mobile", mobile).execute()
+                if old.data:
+                    st.error("An account already exists with this mobile number")
+                else:
+                    device_code = f"D-{random.randint(100000,999999)}"
+                    supabase.table("users").insert({
+                        "name": name, "mobile": mobile, "cnic": cnic,
+                        "password": hash_pass(password),
+                        "device_code": device_code, "status": "pending"
+                    }).execute()
+                    st.success("Account Created! Send Code to Admin")
+                    st.code(device_code)
+    with tab2:
+        l_mobile = st.text_input("Mobile Number", key="l_mobile")
+        l_pass = st.text_input("Password", type="password", key="l_pass")
+        if st.button("Login"):
+            res = supabase.table("users").select("*").eq("mobile", l_mobile).execute()
+            if not res.data:
+                st.error("Account not found, Signup First")
+            else:
+                u = res.data[0]
+                if u["password"] != hash_pass(l_pass):
+                    st.error("Wrong Password")
+                elif u["status"] != "approved":
+                    st.error(f"Pending. Send Code {u['device_code']} to admin")
+                else:
+                    st.session_state.logged_in = True
+                    st.session_state.user = u
+                    st.rerun()
+    st.stop()
+# ===== ADMIN PANEL + PENDING EK LINE ME =====
+user = st.session_state.user
+if user["mobile"] == ADMIN_MOBILE:
+    admin_left, pending_right = st.columns([1, 1.8])
+
+    with admin_left:
+        st.markdown("### 👑 ADMIN PANEL")
+        st.write(f"Admin: {user['name']}")
+        if st.button("Logout"):
+            st.session_state.logged_in = False
+            st.session_state.user = None
+            st.rerun()
+
+    with pending_right:
+        pending = supabase.table("users").select("*").eq("status", "pending").execute()
+        st.markdown("<h2 style='font-size:32px; color:#0B3D91; font-weight:bold;'>Pending Requests</h2>", unsafe_allow_html=True)
+        if not pending.data:
+            st.success("No pending requests")
+        for p in pending.data:
+            st.markdown(f"<p style='font-size:16px; font-weight:bold; margin-bottom:2px;'>{p['name']} | {p['mobile']}</p>", unsafe_allow_html=True)
+            st.code(p['device_code'])
+            c1, c2 = st.columns(2)
+            with c1:
+                if st.button(f"Approve {p['name']}", key=f"ap_{p['id']}"):
+                    supabase.table("users").update({"status": "approved"}).eq("id", p['id']).execute()
+                    st.rerun()
+            with c2:
+                if st.button(f"Reject {p['name']}", key=f"rj_{p['id']}", type="primary"):
+                    supabase.table("users").delete().eq("id", p['id']).execute()
+                    st.rerun()
+else:
+    st.write(f"User: {user['name']} | {user['mobile']}")
+
+#if st.button("Logout"):
+#   st.session_state.logged_in = False
+#   st.session_state.user = None
+#   st.rerun()
+
+# ===== IS LINE KE NEECHE TUMHARA WOHI PURANA DASHBOARD HAI, 10 BUTTON WALA, USKO MAT CHERNA =====
+
+# --- YAHAN SE TUMHARA PURANA CODE SHURU ---
+import pandas as pd
+import io
+import base64
+from datetime import date as dt_date
+
+st.markdown("""
+<style>
+h1 a, h2 a, h3 a { display:none !important; }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<style>
+    .stApp { background-color: #F2F4F7; }
+    header { visibility: hidden; }
+    .police-header {
+        background: linear-gradient(90deg, #0B2C4A 0%, #123F66 70%, #0B2C4A 100%);
+        padding: 16px 24px;
+        border-radius: 0px 0px 12px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 4px solid #C5A880;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .police-header h1 { color: white !important; font-size: 36px !important; margin: 0 !important; font-weight: 700; }
+    .police-header p { color: #C5A880 !important; font-size: 13px !important; margin: 2px 0 0 0 !important; font-weight: 600; letter-spacing: 1px; }
+    .header-right { text-align: right; color: white; font-size: 13px; }
+    .header-badge { background: #C5A880; color: #0B2C4A; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 12px; }
+    .stTabs [data-baseweb="tab-list"] { gap: 4px; background: white; padding: 8px; border-radius: 10px; }
+    .stTabs [data-baseweb="tab"] { background: #EAF0F6; border-radius: 8px; padding: 8px 14px; font-weight: 600; color: #0B2C4A; font-size: 13px; }
+    .stTabs [aria-selected="true"] { background: #0B2C4A !important; color: white !important; }
+    .stDownloadButton button { background: #1A7F4B !important; color: white !important; border: none !important; border-radius: 8px !important; padding: 12px 24px !important; font-weight: 700 !important; font-size: 15px !important; width: 100%; }
+    .stDownloadButton button:hover { background: #146638 !important; }
+    [data-testid="stFileUploader"] { background: white; border: 2px dashed #0B2C4A; border-radius: 12px; padding: 12px; }
+</style>
+<div class="police-header">
+    <div>
+        <h1>🛡 PUNJAB POLICE - CDR / BTS ANALYSIS SYSTEM</h1>
+        <p>CRIMINAL TRACKING • CALL DETAIL RECORD • TOWER LOCATION</p>
+    </div>
+    <div class="header-right">
+        <span class="header-badge">OFFICIAL USE ONLY</span><br><br>
+        <span>Rawalpindi Region</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# ===== 1. SAB SE OPER - URDU WALI PATTI =====
+st.markdown("""
+<div style="background:#4a0000; color:white; padding:14px 10px; border-bottom:4px solid #FFC107; overflow:hidden; text-align:center;">
+<marquee direction="left" scrollamount="5" style="font-family:Arial, sans-serif; font-size:20px; line-height:1.6;">
+This software is made only for officers of law enforcement agencies. It is not provided to any private person. &nbsp; • &nbsp; Contact Admin: 03000508387 - MS Qureshi
+</marquee>
+</div>
+""", unsafe_allow_html=True)
+
+
+st.write("---")
+st.write("Ufone / Jazz / Telenor / Zong - select a tab, select a file, download")
+
+if "mode" not in st.session_state:
+    st.session_state.mode = "CDR"
+c1, c2 = st.columns(2)
+with c1:
+    if st.button("📞 CDR ANALYSER", use_container_width=True, type="primary"):
+        st.session_state.mode = "CDR"
+        st.rerun()
+with c2:
+    if st.button("📡 BTS ANALYSER", use_container_width=True):
+        st.session_state.mode = "BTS"
+        st.rerun()
+class _HideTab:
+    def __init__(self, real, show):
+        self.real = real
+        self.show = show
+        self.ph = None
+    def __enter__(self):
+        if self.show:
+            return self.real.__enter__()
+        else:
+            self.ph = st.empty()
+            return self.ph.__enter__()
+    def __exit__(self, *a):
+        if self.show:
+            return self.real.__exit__(*a)
+        else:
+            self.ph.__exit__(*a)
+            self.ph.empty()
+            return False
+
+if st.session_state.mode == "BTS":
+    _names = ["📱 UFONE", "📱 JAZZ", "📱 TELENOR", "📱 ZONG", "📱 ALL BTS"]
+else:
+    _names = ["📞 CDR UFONE", "📞 CDR JAZZ", "📞 CDR TELENOR", "📞 CDR ZONG", "📞 ALL CDR"]
+
+if "sub_idx" not in st.session_state:
+    st.session_state.sub_idx = 0
+
+btn_bg = "#1E6BFF" if st.session_state.mode == "CDR" else "#FF7A00"
+
+cols = st.columns(5)
+for i, name in enumerate(_names):
+    with cols[i]:
+        if st.button(name, key=f"sub_{st.session_state.mode}_{i}", use_container_width=True):
+            st.session_state.sub_idx = i
+            st.rerun()
+
+st.markdown("""
+<style>
+/* 5 Buttons - har ek alag Multi-Colour - Ufone Orange / Jazz Red / Telenor Blue / Zong Green / ALL Purple */
+/* Sirf 5-column wali row (:has 5th column) - 2-button wali CDR/BTS row ko hath nahi */
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div:nth-child(1) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#FF6600,#FFB800) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:10px 5px !important; box-shadow:0 4px 12px rgba(255,102,0,0.35) !important; }
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div:nth-child(2) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#E30613,#FF4D4D) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:10px 5px !important; box-shadow:0 4px 12px rgba(227,6,19,0.35) !important; }
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div:nth-child(3) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#0070D1,#00C6FF) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:10px 5px !important; box-shadow:0 4px 12px rgba(0,112,209,0.35) !important; }
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div:nth-child(4) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#00A651,#00E676) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:10px 5px !important; box-shadow:0 4px 12px rgba(0,166,81,0.35) !important; }
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(5)) > div:nth-child(5) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#7030A0,#B967FF) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:10px 5px !important; box-shadow:0 4px 12px rgba(112,48,160,0.35) !important; }
+/* Upar wale 2 Buttons - CDR Neela / BTS Orange - Raised Multi-Colour - waisay hi */
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(2)):not(:has(> div:nth-child(3))) > div:nth-child(1) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#1E6BFF,#00C6FF) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:12px 20px !important; box-shadow:0 4px 12px rgba(0,0,0,0.20) !important; }
+div[data-testid="stHorizontalBlock"]:has(> div:nth-child(2)):not(:has(> div:nth-child(3))) > div:nth-child(2) div[data-testid="stButton"] > button { background: linear-gradient(90deg,#FF7A00,#FFB800) !important; color:white !important; border-radius:12px !important; font-weight:bold !important; border:none !important; padding:12px 20px !important; box-shadow:0 4px 12px rgba(0,0,0,0.20) !important; }
+</style>
+""", unsafe_allow_html=True)
+
+selected_tab = st.session_state.sub_idx
+def clean_call_type(v):
+    s = str(v).strip().upper()
+    if "SMS" in s:
+        if "OUT" in s:
+            return "Out SMS"
+        if "IN" in s:
+            return "In SMS"
+        return "SMS"
+    if "GPRS" in s or "DATA" in s or "INTERNET" in s:
+        return "GPRS"
+    if "OUT" in s:
+        return "Out Call"
+    if "IN" in s:
+        return "In Call"
+    return str(v).strip()
+def clean_number(num):
+    s = str(num).strip()
+    if s == "" or s.lower() == "nan":
+        return ""
+    # Jazz SMS wala B Party: 64030611391767 -> 3061139176
+    if s.startswith("640") and len(s) == 14 and s[3] == "3" and s.endswith("7"):
+        s = s[3:-1]
+    # Jazz B Party: 3150414953414 -> 3150414953 (aakhir wale 3 extra kaat do)
+    if len(s) == 13 and s.isdigit() and s.startswith("3") and s[:2] in ("30", "31", "32", "33", "34", "35"):
+        s = s[:10]    
+        
+    # HEX: 4A415A5A203547 -> JAZZ 5G
+    if any(c in "ABCDEFabcdef" for c in s) and len(s) % 2 == 0:
+        try:
+            decoded = bytes.fromhex(s).decode('ascii')
+            if all(32 <= ord(c) <= 126 for c in decoded):
+                return decoded.strip()
+        except:
+            pass
+        return s
+
+    if any(c.isalpha() for c in s):
+        return s
+
+    is_pak = s.startswith("+92") or s.startswith("92") or s.startswith("0") or s.startswith("092")
+
+    # Telenor wala special case
+    if s.startswith("0092"):
+        s = s[4:]
+    elif s.startswith("092"):
+        if len(s) > 3 and s[3] == "3":
+            # 0923... = Mobile, 092 kaato
+            s = s[3:]
+        else:
+            # 0924... = Landline, sirf 0 kaato, 92 rehne do
+            s = s[1:]
+    elif s.startswith("+92"):
+        s = s[3:]
+    elif s.startswith("92") and len(s) > 10:
+        s = s[2:]
+    elif s.startswith("0"):
+        s = s[1:]
+
+    # Sirf Pakistani Mobile ko 10 digit par kaato
+    if is_pak and len(s) > 10 and s.isdigit() and s.startswith("3"):
+        s = s[:10]
+    return s
+
+def add_extra_columns(final, df_dt):
+    final["_full_dt"] = df_dt
+    grp = final.groupby("A Party")["_full_dt"]
+    first_seen = grp.min()
+    last_seen = grp.max()
+    total_activity = grp.size()
+    total_duration = final.groupby("A Party")["Duration"].sum()
+    b_set = set(final["B Party"].astype(str).unique())
+    final["First Seen"] = final["A Party"].map(first_seen).dt.strftime("%d-%m-%y %H:%M:%S")
+    final["Last Seen"] = final["A Party"].map(last_seen).dt.strftime("%d-%m-%y %H:%M:%S")
+    final["Total Activity"] = final["A Party"].map(total_activity)
+    final["Total Duration"] = final["A Party"].map(total_duration)
+    final["A Party in B Party"] = final["A Party"].apply(lambda x: "YES" if str(x) in b_set else "NO")
+    final = final.drop(columns=["_full_dt"])
+    return final[["Call Type","A Party","B Party","Date","Time","Duration","IMEI","LAC","Cell ID","First Seen","Last Seen","Total Activity","Total Duration","A Party in B Party","Network"]]
+
+def download_section(final, filename):
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+    from openpyxl.utils import get_column_letter
+    output = io.BytesIO()
+    # Overview - PIC wali style - Single / ALL CDR jaisi (BTS me bhi) - BTS Parsers ko hath nahi lagaya
+    _nets = final["Network"].unique().tolist() if "Network" in final.columns else []
+    _multi_net = len(_nets) > 1
+    _a0 = "ALL BTS" if _multi_net else (str(final["A Party"].iloc[0]) if "A Party" in final.columns and len(final) else "")
+    _net0 = "ALL" if _multi_net else (_nets[0] if _nets else "")
+    _dt0 = pd.to_datetime(final["Date"], format="%d-%m-%y", errors="coerce") if "Date" in final.columns else pd.Series([], dtype="datetime64[ns]")
+    _per0 = f"{_dt0.min().strftime('%d-%m-%y')} to {_dt0.max().strftime('%d-%m-%y')}" if len(_dt0) and _dt0.notna().any() else ""
+    _gen0 = pd.Timestamp.now().strftime("%d-%m-%y %H:%M")
+    _ov_rows = []
+    _ov_rows.append([f"BTS Analysis - {_a0}", ""])
+    _ov_rows.append([f"Period: {_per0}  |  Generated: {_gen0}  |  Network: {_net0}", ""])
+    _ov_rows.append(["", ""])
+    _ov_rows.append(["Summary", ""])
+    _ov_rows.append(["Total Records", int(len(final))])
+    if "A Party" in final.columns: _ov_rows.append(["Distinct A Parties", int(final["A Party"].nunique())])
+    if "B Party" in final.columns: _ov_rows.append(["Distinct B Numbers", int(final["B Party"].nunique())])
+    _loc_col = "Location" if "Location" in final.columns else None
+    if _loc_col: _ov_rows.append(["Distinct Locations", int(final[_loc_col].nunique())])
+    _im_nz = final[final["IMEI"].astype(str).str.strip() != ""] if "IMEI" in final.columns else final.iloc[0:0]
+    if "IMEI" in final.columns: _ov_rows.append(["Distinct IMEIs", int(_im_nz["IMEI"].nunique()) if len(_im_nz) else 0])
+    _tt0 = final["Call Type"].apply(_map_type_label) if "Call Type" in final.columns else None
+    if _tt0 is not None and "Duration" in final.columns:
+        _ov_rows.append(["Total Talk Time (min)", int(pd.to_numeric(final["Duration"], errors="coerce").fillna(0).where(_tt0.isin(["IC","OG"]), 0).sum()//60)])
+    _ov_rows.append(["", ""])
+    if _tt0 is not None:
+        _ov_rows.append(["Call Type Summary", ""])
+        _ov_rows.append(["Call Type", "Records"])
+        for _t in ["IC","OG","ISMS","OSMS","DATA"]: _ov_rows.append([_t, int((_tt0==_t).sum())])
+        _ov_rows.append(["", ""])
+    if "B Party" in final.columns:
+        _ov_rows.append(["Most Contacted Numbers (B)", ""])
+        _ov_rows.append(["Number", "Records"])
+        for _num,_cnt in final["B Party"].value_counts().head(5).items(): _ov_rows.append([_num, int(_cnt)])
+        _ov_rows.append(["", ""])
+    if _loc_col:
+        _ov_rows.append(["Most Visited Locations", ""])
+        _ov_rows.append(["Location", "Records"])
+        for _loc,_cnt in final[_loc_col].value_counts().head(5).items(): _ov_rows.append([_loc, int(_cnt)])
+        _ov_rows.append(["", ""])
+    if "IMEI" in final.columns:
+        _ov_rows.append(["Devices (IMEI)", ""])
+        _ov_rows.append(["IMEI", "Records"])
+        for _im,_cnt in _im_nz["IMEI"].value_counts().head(5).items(): _ov_rows.append([_im, int(_cnt)])
+    _ov = pd.DataFrame(_ov_rows, columns=["Item","Value"])
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        _ov.to_excel(writer, index=False, sheet_name="Overview", header=False)
+        final.to_excel(writer, index=False, sheet_name="Cleaned")
+        ws = writer.sheets["Cleaned"]
+        # BTS Cleaned - Table ka colour us Network ke Tab/Button jaisa (Ufone orange, Jazz red, Telenor blue, Zong green, ALL purple)
+        _bts_colours = {"UFONE": "ED7D31", "JAZZ": "C00000", "TELENOR": "2E75B6", "ZONG": "548235", "ALL": "7030A0"}
+        _bts_c = _bts_colours.get(str(_net0).strip().upper(), "1F4E78")
+        ws.sheet_properties.tabColor = _bts_c
+        if len(final) > 0 and len(final.columns) > 0:
+            from openpyxl.styles import PatternFill as _PFB, Font as _FTB
+            for _cell in ws[1]:
+                if _cell.value is not None:
+                    _cell.fill = _PFB("solid", fgColor=_bts_c)
+                    _cell.font = _FTB(color="FFFFFF", bold=True, size=13)
+            _bts_tint = _light_tint(_bts_c, 0.85)
+            for _r in range(2, len(final) + 2):
+                _bf = _PFB("solid", fgColor=_bts_tint) if ((_r - 2) % 2 == 1) else _PFB("solid", fgColor="FFFFFF")
+                for _c in range(1, len(final.columns) + 1):
+                    ws.cell(row=_r, column=_c).fill = _bf
+        if len(final) > 0 and len(final.columns) > 0:
+            last_col = get_column_letter(len(final.columns))
+            last_row = len(final) + 1
+            tab = Table(displayName="CleanedTable", ref=f"A1:{last_col}{last_row}")
+            tab.tableStyleInfo = TableStyleInfo(name="TableStyleMedium9", showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)
+            ws.add_table(tab)
+        ws.freeze_panes = "A2"
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        _style_overview_sheet(writer.sheets["Overview"])
+        if "Call Type" in final.columns:
+            _colour_type_column(ws, "Call Type", start_row=2)
+    st.download_button(label="📥 Download Cleaned Excel (XLSX)", data=output.getvalue(), file_name=filename, mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    st.caption("💾 The file will be saved in your browser's Download folder. If it goes to C:, set your browser's download location to Downloads (Chrome: Settings → Downloads → Location).")
+    st.dataframe(final)
+
+
+def parse_telenor_date(x):
+    s = str(x).strip()
+    for fmt in ("%d-%m-%y %H:%M:%S", "%d-%m-%y %H:%M", "%d-%m-%Y %H:%M:%S", "%d-%m-%Y %H:%M", "%y-%m-%d %H:%M", "%d/%m/%Y %H:%M", "%d/%m/%y %H:%M"):
+        try: return pd.to_datetime(s, format=fmt)
+        except: continue
+    return pd.to_datetime(s, errors="coerce", dayfirst=True)
+
+def parse_ufone_df(df):
+    df.columns = [c.strip() for c in df.columns]
+    # NEW Ufone CDR - IMEI, IMSI, A Number, B Number, Start Time, End Time, Service Provider, Type, Direction, Location, Cell Id, Cell Sector, Latitude, Longitude, Duration
+    if "Start Time" in df.columns and "A Number" in df.columns:
+        dt = pd.to_datetime(df["Start Time"], errors="coerce", format="mixed")
+        final = pd.DataFrame()
+        _ct = []
+        for _t, _d in zip(df["Type"].astype(str), df["Direction"].astype(str)):
+            _tu, _du = str(_t).upper(), str(_d).upper()
+            if "DATA" in _tu or "INTERNET" in _tu or "GPRS" in _tu: _ct.append("Data Out" if "OUT" in _du else "Data In")
+            elif "SMS" in _tu: _ct.append("Out SMS" if "OUT" in _du else "In SMS")
+            elif "VOICE" in _tu or "CALL" in _tu: _ct.append("Out Call" if "OUT" in _du else "In Call")
+            else: _ct.append("Out Call")
+        final["Call Type"] = _ct
+        final["A Party"] = df["A Number"].apply(clean_number)
+        final["B Party"] = df["B Number"].apply(clean_number)
+        final["Date"] = dt.dt.strftime("%d-%m-%y"); final["Time"] = dt.dt.strftime("%H:%M:%S")
+        final["Duration"] = pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int)
+        final["IMEI"] = df["IMEI"].astype(str).str.strip() if "IMEI" in df.columns else ""
+        _lac, _cid = [], []
+        for _v in (df["Cell Id"].astype(str) if "Cell Id" in df.columns else []):
+            _s = str(_v).strip().split(".")[0]
+            if _s in ("", "nan"): _lac.append(""); _cid.append("")
+            else:
+                _h = len(_s)//2; _lac.append(_s[:_h]); _cid.append(_s[_h:])
+        final["LAC"] = _lac; final["Cell ID"] = _cid
+        final["Network"] = "UFONE"; final["_dt"] = dt
+        final["Location"] = df["Location"].astype(str).replace({"nan": ""}).fillna("") if "Location" in df.columns else ""
+        final["Lat"] = df["Latitude"].astype(str).replace({"nan": ""}).fillna("") if "Latitude" in df.columns else ""
+        final["Lng"] = df["Longitude"].astype(str).replace({"nan": ""}).fillna("") if "Longitude" in df.columns else ""
+        return final
+    # OLD Ufone format (CALL_START_TIME / CALL_TYPE_NAME) - waisa hi
+    dt = pd.to_datetime(df["CALL_START_TIME"], errors="coerce")
+    final = pd.DataFrame()
+    typ = df["CALL_TYPE_NAME"].astype(str).str.strip().str.lower() if "CALL_TYPE_NAME" in df.columns else df.iloc[:, 3].astype(str).str.strip().str.lower()
+    direc = df["CALL_INBOUND_OUTBOUND_DESC"].astype(str).str.strip().str.lower() if "CALL_INBOUND_OUTBOUND_DESC" in df.columns else df.iloc[:, 12].astype(str).str.strip().str.lower()
+    _ct = []
+    for _t, _d in zip(typ.tolist(), direc.tolist()):
+        if "sms" in _t: _ct.append("In SMS" if ("incoming" in _d or "inbound" in _d) else "Out SMS")
+        elif "voice" in _t or "call" in _t: _ct.append("In Call" if ("incoming" in _d or "inbound" in _d) else "Out Call")
+        elif "data" in _t or "internet" in _t or "gprs" in _t: _ct.append("Data In" if ("incoming" in _d or "inbound" in _d) else "Data Out")
+        else: _ct.append("Out Call")
+    final["Call Type"] = _ct
+    final["A Party"] = df["A_NUMBER"].apply(clean_number)
+    final["B Party"] = df["B_NUMBER"].apply(clean_number)
+    final["Date"] = dt.dt.strftime("%d-%m-%y")
+    final["Time"] = dt.dt.strftime("%H:%M:%S")
+    final["Duration"] = pd.to_numeric(df["CALL_DURATION"], errors="coerce").fillna(0).astype(int)
+    final["IMEI"] = df["IMEI"]
+    cell = df["CELL_ID"].astype(str).str.strip()
+    final["LAC"] = cell.str[:5]
+    final["Cell ID"] = cell.str[5:]
+    final["Network"] = "UFONE"
+    final["_dt"] = dt
+    return final
+
+
+def parse_jazz_df(df):
+    df.columns = [c.strip() for c in df.columns]
+    # NEW Jazz CDR - CallType, Aparty, BParty, Datetime, Duration, cellid, Imsi, Imei, SiteLocation, Longitude and Latitude, Node ID, IP, Port
+    if "Datetime" in df.columns and "Aparty" in df.columns:
+        dt = pd.to_datetime(df["Datetime"], errors="coerce", format="mixed")
+        def _jazz_decode_b(v):
+            s = str(v).strip()
+            if not s or s.lower() == "nan": return ""
+            if len(s) >= 4 and len(s) % 2 == 0 and all(c in "0123456789abcdefABCDEF" for c in s):
+                try:
+                    _d = bytes.fromhex(s).decode("ascii", errors="strict")
+                    if _d.isprintable() and any(c.isalpha() for c in _d): return _d
+                except Exception: pass
+            return s
+        def _jazz_lac_cid(cell_val):
+            s = str(cell_val).strip()
+            lac_hex = s[:3][::-1]; cell_hex = s[-4:][::-1]
+            try: lac = int(lac_hex, 16)
+            except: lac = ""
+            try: cellid = int(cell_hex, 16)
+            except: cellid = ""
+            return lac, cellid
+        final = pd.DataFrame()
+        final["Call Type"] = df["CallType"].apply(clean_call_type)
+        final["A Party"] = df["Aparty"].apply(clean_number)
+        final["B Party"] = df["BParty"].apply(lambda x: clean_number(_jazz_decode_b(x)))
+        final["Date"] = dt.dt.strftime("%d-%m-%y"); final["Time"] = dt.dt.strftime("%H:%M:%S")
+        final["Duration"] = pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int)
+        final["IMEI"] = df["Imei"].astype(str).str.strip() if "Imei" in df.columns else ""
+        _lac_list=[]; _cid_list=[]
+        for v in (df["cellid"] if "cellid" in df.columns else []):
+            l,c = _jazz_lac_cid(v); _lac_list.append(l); _cid_list.append(c)
+        final["LAC"]=_lac_list; final["Cell ID"]=_cid_list; final["Network"]="JAZZ"; final["_dt"]=dt
+        _locs=[]; _lats=[]; _lngs=[]
+        _ll_col = df["Longitude and Latitude"].astype(str) if "Longitude and Latitude" in df.columns else pd.Series([""]*len(df))
+        for _v, _ll in zip(df["SiteLocation"].astype(str) if "SiteLocation" in df.columns else [""]*len(df), _ll_col):
+            _parts=[q.strip() for q in str(_v).split("|")]
+            _locs.append(_parts[0])
+            if len(_parts) >= 3: _lats.append(_parts[1]); _lngs.append(_parts[2])
+            elif str(_ll).strip() not in ("", "nan") and "|" in str(_ll):
+                _lp=[q.strip() for q in str(_ll).split("|")]; _lats.append(_lp[0] if len(_lp)>0 else ""); _lngs.append(_lp[1] if len(_lp)>1 else "")
+            else: _lats.append(""); _lngs.append("")
+        final["Location"]=_locs; final["Lat"]=_lats; final["Lng"]=_lngs
+        return final
+    # OLD Jazz format (Date And Time / A-Party / Cell ID hex 4/4) - waisa hi
+    raw = pd.to_numeric(df["Date And Time"], errors="coerce")
+    dt_text = pd.to_datetime(df["Date And Time"], errors="coerce")
+    dt_num = pd.to_datetime(raw, origin="1899-12-30", unit="D", errors="coerce")
+    is_num = raw.notna()
+    dt = dt_num.where(is_num, dt_text)
+    def jazz_lac_cell(cell_val):
+        s = str(cell_val).strip()
+        lac_hex = s[:4][::-1]; cell_hex = s[4:8][::-1]
+        try: lac = int(lac_hex, 16)
+        except: lac = ""
+        try: cellid = int(cell_hex, 16)
+        except: cellid = ""
+        return lac, cellid
+    lac_list=[]; cell_list=[]
+    for v in df["Cell ID"]:
+        l,c = jazz_lac_cell(v); lac_list.append(l); cell_list.append(c)
+    final = pd.DataFrame()
+    final["Call Type"] = df["Call Type"].apply(clean_call_type)
+    final["A Party"] = df["A-Party"].apply(clean_number)
+    final["B Party"] = df["B-Party"].apply(clean_number)
+    final["Date"] = dt.dt.strftime("%d-%m-%y")
+    final["Time"] = dt.dt.strftime("%H:%M:%S")
+    final["Duration"] = pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int)
+    final["IMEI"] = df["IMEI"]; final["LAC"] = lac_list; final["Cell ID"] = cell_list; final["Network"] = "JAZZ"; final["_dt"] = dt
+    return final
+
+
+def parse_telenor_df(df):
+    df.columns = [c.strip() for c in df.columns]
+    df = df.dropna(subset=["MSISDN"]); df = df[df["MSISDN"].astype(str).str.strip() != ""]
+    # NEW Telenor CDR - INBOUND_OUTBOUND_IND = INCOMING / OUTGOING / DATA, CALL_TYPE = CALL / VOLTE / SMS / GPRS
+    _ind_vals = set(df["INBOUND_OUTBOUND_IND"].astype(str).str.strip().str.upper().unique().tolist()) if "INBOUND_OUTBOUND_IND" in df.columns else set()
+    if _ind_vals & {"INCOMING", "OUTGOING", "DATA"}:
+        dt = pd.to_datetime(df["CALL_START_DT_TM"].astype(str).str.strip(), errors="coerce", format="mixed")
+        tmp = pd.DataFrame()
+        _ct=[]
+        for _ind, _cty in zip(df["INBOUND_OUTBOUND_IND"].astype(str), df["CALL_TYPE"].astype(str) if "CALL_TYPE" in df.columns else ["CALL"]*len(df)):
+            _iu=str(_ind).upper().strip(); _cu=str(_cty).upper()
+            # "OUTGOING" ke andar "IN" aata hai - is liye poora lafz "INCOMING" check karo
+            if "GPRS" in _cu or _iu == "DATA": _ct.append("Data Out" if _iu == "OUTGOING" else "Data In")
+            elif "SMS" in _cu: _ct.append("Out SMS" if _iu == "OUTGOING" else "In SMS")
+            elif _iu == "INCOMING": _ct.append("In Call")
+            else: _ct.append("Out Call")
+        tmp["Call Type"]=_ct
+        tmp["A Party"]=df["MSISDN"].apply(clean_number)
+        _b=[]
+        for _ind, _dial, _org in zip(df["INBOUND_OUTBOUND_IND"].astype(str), df["CALL_DIALED_NUM"].astype(str) if "CALL_DIALED_NUM" in df.columns else [""]*len(df), df["call_org_num"].astype(str) if "call_org_num" in df.columns else [""]*len(df)):
+            if str(_ind).upper().strip() == "INCOMING": _b.append(clean_number(_org))
+            else: _b.append(clean_number(_dial))
+        tmp["B Party"]=_b
+        tmp["Date"]=dt.dt.strftime("%d-%m-%y"); tmp["Time"]=dt.dt.strftime("%H:%M:%S")
+        tmp["Duration"]=pd.to_numeric(df["Call_Network_Volume"], errors="coerce").fillna(0).astype(int)
+        tmp["IMEI"]=df["IMEI"].astype(str).str.strip() if "IMEI" in df.columns else ""
+        _lac=[]; _cid=[]
+        _cell_col = df["Cell_SITE_ID"].astype(str) if "Cell_SITE_ID" in df.columns else pd.Series([""]*len(df))
+        _site_col = df["Site_Id"].astype(str) if "Site_Id" in df.columns else pd.Series([""]*len(df))
+        for _cc, _ss in zip(_cell_col, _site_col):
+            _s = str(_cc).strip().split(".")[0]
+            if _s in ("", "nan", "-10", "-1") or len(_s) < 4:
+                _s = str(_ss).strip().split(".")[0]
+            if _s in ("", "nan"): _lac.append(""); _cid.append("")
+            else:
+                _h=len(_s)//2; _lac.append(_s[:_h]); _cid.append(_s[_h:])
+        tmp["LAC"]=_lac; tmp["Cell ID"]=_cid; tmp["Network"]="TELENOR"; tmp["_dt"]=dt
+        tmp["Location"]=df["location"].astype(str).replace({"nan": ""}).fillna("") if "location" in df.columns else ""
+        tmp["Lat"]=df["lat"].astype(str).replace({"nan": ""}).fillna("") if "lat" in df.columns else ""
+        tmp["Lng"]=df["longitude"].astype(str).replace({"nan": ""}).fillna("") if "longitude" in df.columns else ""
+        return tmp
+    # OLD Telenor format (INBOUND_OUTBOUND_IND = 0/1/2) - waisa hi
+    dt = df["CALL_START_DT_TM"].apply(parse_telenor_date)
+    tmp = pd.DataFrame()
+    ind = df["INBOUND_OUTBOUND_IND"].astype(str).str.strip()
+    direction = ind.map({"0": "INTERNET", "1": "OUTGOING", "2": "INCOMING"}).fillna(ind)
+    real_type = df["CALL_TYPE"].astype(str).str.strip().str.upper() if "CALL_TYPE" in df.columns else pd.Series(["CALL"]*len(df))
+    merged=[]
+    for d,t in zip(direction, real_type):
+        if t=="GPRS" or d=="INTERNET": merged.append("GPRS")
+        elif d=="INCOMING" and t=="CALL": merged.append("In Call")
+        elif d=="OUTGOING" and t=="CALL": merged.append("Out Call")
+        elif d=="INCOMING" and t=="SMS": merged.append("In SMS")
+        elif d=="OUTGOING" and t=="SMS": merged.append("Out SMS")
+        elif d=="INCOMING": merged.append("In Call")
+        elif d=="OUTGOING": merged.append("Out Call")
+        else: merged.append("Out Call")
+    tmp["Call Type"]=merged; tmp["A Party"]=df["MSISDN"].apply(clean_number)
+    tmp["B Party"]=df["CALL_DIALED_NUM"].apply(clean_number) if "CALL_DIALED_NUM" in df.columns else df["CALL_ORIG_NUM"].apply(clean_number)
+    tmp["Date"]=dt.dt.strftime("%d-%m-%y"); tmp["Time"]=dt.dt.strftime("%H:%M:%S")
+    tmp["Duration"]=pd.to_numeric(df["Call_Network_Volume"], errors="coerce").fillna(0).astype(int)
+    tmp["IMEI"]=df["IMEI"]; tmp["LAC"]=df["Lac_Id"]; tmp["Cell ID"]=df["Site_Id"]; tmp["Network"]="TELENOR"; tmp["_dt"]=dt
+    return tmp
+
+
+def parse_zong_df(df):
+    df.columns = [c.strip() for c in df.columns]
+    # NEW Zong CDR (Single CDR wali file): MSISDN / BNUMBER / CALL_TYPE / STRT_TM (MM/DD/YYYY) / MINS / SECS / SITE_ADDRESS / LAT / LNG
+    if "MSISDN" in df.columns and "BNUMBER" in df.columns:
+        _dt = pd.to_datetime(df["STRT_TM"], format="%m/%d/%Y %H:%M:%S", errors="coerce")
+        _dt = _dt.fillna(pd.to_datetime(df["STRT_TM"], errors="coerce", dayfirst=False))
+        _out = pd.DataFrame()
+        _ct = df["CALL_TYPE"].astype(str).str.strip() if "CALL_TYPE" in df.columns else pd.Series([""]*len(df))
+        _map = []
+        for _v in _ct:
+            _u = str(_v).upper()
+            # "OUTGOING" ke andar "IN" aata hai - is liye poora lafz "INCOMING" check karo
+            if "SMS" in _u: _map.append("In SMS" if "INCOMING" in _u else "Out SMS")
+            elif "CALL" in _u or "VOICE" in _u: _map.append("In Call" if "INCOMING" in _u else "Out Call")
+            else: _map.append("Out Call")
+        _out["Call Type"] = _map
+        _out["A Party"] = df["MSISDN"].apply(clean_number)
+        _out["B Party"] = df["BNUMBER"].apply(clean_number)
+        _out["Date"] = _dt.dt.strftime("%d-%m-%y"); _out["Time"] = _dt.dt.strftime("%H:%M:%S")
+        _m = pd.to_numeric(df["MINS"], errors="coerce").fillna(0) if "MINS" in df.columns else 0
+        _s = pd.to_numeric(df["SECS"], errors="coerce").fillna(0) if "SECS" in df.columns else 0
+        _out["Duration"] = (_m*60 + _s).astype(int) if "MINS" in df.columns else 0
+        _out["IMEI"] = df["IMEI"].astype(str).str.strip() if "IMEI" in df.columns else ""
+        _out["LAC"] = df["LAC_ID"] if "LAC_ID" in df.columns else ""
+        _out["Cell ID"] = df["CELL_ID"] if "CELL_ID" in df.columns else ""
+        _out["Network"] = "ZONG"; _out["_dt"] = _dt
+        _out["Location"] = df["SITE_ADDRESS"].astype(str).str.strip() if "SITE_ADDRESS" in df.columns else ""
+        _out["Lat"] = df["LAT"].astype(str).str.strip() if "LAT" in df.columns else ""
+        _out["Lng"] = df["LNG"].astype(str).str.strip() if "LNG" in df.columns else ""
+        return _out
+    # OLD Zong format (DIR_FLG / DLG_NO) - waisa hi
+    dt = pd.to_datetime(df["STRT_TM"], errors="coerce")
+    final = pd.DataFrame()
+    dir_col = df["DIR_FLG"].astype(str).str.strip().str.lower()
+    final["Call Type"] = dir_col.map({"incomming":"In Call","incoming":"In Call","outgoing":"Out Call","outcomming":"Out Call"}).fillna("Out Call")
+    final["A Party"]=df["DLG_NO"].apply(clean_number); final["B Party"]=df["DLD_NO"].apply(clean_number)
+    final["Date"]=dt.dt.strftime("%d-%m-%y"); final["Time"]=dt.dt.strftime("%H:%M:%S")
+    _cols = {str(c).strip().upper(): str(c).strip() for c in df.columns}
+    _min_col = None; _sec_col = None
+    for k,v in _cols.items():
+        if "MIN" in k and "MINUTE" in k:
+            _min_col = v
+        if k == "SEC" or "SECOND" in k:
+            _sec_col = v
+    if _min_col is not None and _sec_col is not None:
+        _m = pd.to_numeric(df[_min_col], errors="coerce").fillna(0)
+        _s = pd.to_numeric(df[_sec_col], errors="coerce").fillna(0)
+        final["Duration"] = (_m*60 + _s).astype(int)
+    else:
+        final["Duration"]=pd.to_numeric(df["DRTN"], errors="coerce").fillna(0).astype(int)
+    imei_1 = df["CLD_IMIE"].astype(str).str.strip() if "CLD_IMIE" in df.columns else ""
+    imei_2 = df["CLG_IMEI"].astype(str).str.strip() if "CLG_IMEI" in df.columns else ""
+    merged_imei=[]
+    for a,b in zip(imei_1, imei_2):
+        if str(a).strip() != "" and str(a).lower() != "nan": merged_imei.append(str(a).strip())
+        elif str(b).strip() != "" and str(b).lower() != "nan": merged_imei.append(str(b).strip())
+        else: merged_imei.append("")
+    final["IMEI"]=merged_imei; final["LAC"]=df["LAC_ID"]; final["Cell ID"]=df["CELL_ID"]; final["Network"]="ZONG"; final["_dt"]=dt
+    return final
+
+
+def detect_network(df, filename=""):
+    cols=[str(c).strip().upper() for c in df.columns]
+    if "CALL_START_TIME" in cols and "A_NUMBER" in cols: return "UFONE"
+    if "DATE AND TIME" in cols and "A-PARTY" in cols: return "JAZZ"
+    if "CALL_START_DT_TM" in cols and "MSISDN" in cols: return "TELENOR"
+    if "STRT_TM" in cols and "DLG_NO" in cols: return "ZONG"
+    lname=filename.lower()
+    if "ufone" in lname: return "UFONE"
+    if "jazz" in lname or "mobilink" in lname: return "JAZZ"
+    if "telenor" in lname: return "TELENOR"
+    if "zong" in lname: return "ZONG"
+    return "UNKNOWN"
+
+# ===== CDR UFONE - CELL ID HALF-HALF - LAC + CID - LOCK - NA CHHERNA =====
+def split_cell_id_half(v):
+    s = str(v).strip()
+    if s == "" or s.lower() == "nan" or s == "0":
+        return "", ""
+    if s.endswith(".0"):
+        s = s[:-2]
+    s = "".join([c for c in s if c.isdigit()])
+    if len(s) < 2:
+        return "", s
+    h = len(s) // 2
+    return s[:h], s[h:]
+
+def read_cdr_ufone_file(f):
+    lname = f.name.lower()
+    f.seek(0)
+    if lname.endswith(".csv"):
+        try:
+            return pd.read_csv(f, dtype=str, encoding="utf-8")
+        except:
+            f.seek(0)
+            return pd.read_csv(f, dtype=str, encoding="latin1")
+    elif lname.endswith(".xlsx") or lname.endswith(".xls"):
+        xls = pd.ExcelFile(f)
+        for sh in xls.sheet_names:
+            try:
+                tmp = pd.read_excel(f, sheet_name=sh, dtype=str, nrows=2)
+                cols = [str(c).strip().upper() for c in tmp.columns]
+                if "A NUMBER" in cols or "A" in cols:
+                    return pd.read_excel(f, sheet_name=sh, dtype=str)
+            except:
+                continue
+        return pd.read_excel(f, sheet_name=0, dtype=str)
+    return None
+
+def build_cdr_ufone_output(raw_df):
+    raw = raw_df.copy()
+    raw.columns = [str(c).strip() for c in raw.columns]
+    cmap = {str(c).strip().upper(): str(c).strip() for c in raw.columns}
+    def col(*names):
+        for n in names:
+            if n.upper() in cmap:
+                return cmap[n.upper()]
+        return None
+    cIMEI = col("IMEI"); cA = col("A Number","A"); cB = col("B Number","B")
+    cSTART = col("Start Time"); cTYPE = col("Type"); cDIR = col("Direction"); cLOC = col("Location","LOC")
+    cCELL = col("Cell Id","Cell ID","CID")
+    cLAT = col("Latitude","LAT"); cLNG = col("Longitude","LNG"); cDUR = col("Duration","DUR")
+    df = pd.DataFrame()
+    df["A Party"] = raw[cA].apply(clean_number) if cA else ""
+    df["B Party"] = raw[cB].apply(clean_number) if cB else ""
+    _type = raw[cTYPE].astype(str).str.strip().str.upper() if cTYPE else pd.Series([""]*len(raw))
+    _dir = raw[cDIR].astype(str).str.strip().str.upper() if cDIR else pd.Series([""]*len(raw))
+    calltypes = []
+    for t, d in zip(_type, _dir):
+        if t == "VOICE" and d == "INCOMING":
+            calltypes.append("IC")
+        elif t == "VOICE" and d == "OUTGOING":
+            calltypes.append("OG")
+        elif t == "SMS" and d == "INCOMING":
+            calltypes.append("ISMS")
+        elif t == "SMS" and d == "OUTGOING":
+            calltypes.append("OSMS")
+        elif t == "DATA":
+            calltypes.append("DATA")
+        else:
+            calltypes.append(t)
+    df["Call Type"] = calltypes
+    _dt = pd.to_datetime(raw[cSTART], errors="coerce") if cSTART else pd.Series([pd.NaT]*len(raw))
+    df["Date"] = _dt.dt.strftime("%Y-%m-%d")
+    df["Time"] = _dt.dt.strftime("%H:%M:%S")
+    df["Duration"] = pd.to_numeric(raw[cDUR], errors="coerce").fillna(0).astype(int) if cDUR else 0
+    lac_list = []; cid_list = []
+    if cCELL:
+        for v in raw[cCELL]:
+            l, c = split_cell_id_half(v)
+            lac_list.append(l); cid_list.append(c)
+    else:
+        lac_list = [""]*len(raw); cid_list = [""]*len(raw)
+    df["LAC"] = lac_list
+    df["CID"] = cid_list
+    df["IMEI"] = raw[cIMEI].astype(str).str.strip() if cIMEI else ""
+    df["Location"] = raw[cLOC].astype(str).str.strip() if cLOC else ""
+    df["LAT"] = raw[cLAT].astype(str).str.strip() if cLAT else ""
+    df["LNG"] = raw[cLNG].astype(str).str.strip() if cLNG else ""
+    df["_dt"] = _dt
+    df["_dur_min"] = df["Duration"] / 60.0
+    cdr_data = df[["Call Type","A Party","B Party","Date","Time","Duration","IMEI","LAC","CID","Location","LAT","LNG"]].copy()
+    summ_base = df[df["Call Type"] != "DATA"].copy()
+    summ_rows = []
+    for (a,b), g in summ_base.groupby(["A Party","B Party"]):
+        summ_rows.append({
+            "A": a, "B": b,
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(g),
+            "IC (Seconds)": int(round(g.loc[g["Call Type"]=="IC","_dur_min"].sum()*60)),
+            "OG (Seconds)": int(round(g.loc[g["Call Type"]=="OG","_dur_min"].sum()*60)),
+            "Total Seconds": int(round(g["_dur_min"].sum()*60)),
+            "First Call": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Call": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "Total Days": int(g["Date"].nunique()),
+        })
+    summary = pd.DataFrame(summ_rows).sort_values("Total", ascending=False) if summ_rows else pd.DataFrame(columns=["A","B","IC","ISMS","OG","OSMS","Total","IC (Seconds)","OG (Seconds)","Total Seconds","First Call","Last Call","Total Days"])
+    loc_base = df[df["Call Type"] != "DATA"].copy()
+    loc_rows = []
+    for loc, g in loc_base.groupby("Location"):
+        loc_rows.append({
+            "Location": loc,
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(g),
+            "First Call": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Call": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "T_Locations": int(g["Location"].nunique()),
+            "T_Days": int(g["Date"].nunique()),
+        })
+    loc_sum = pd.DataFrame(loc_rows).sort_values("Total", ascending=False) if loc_rows else pd.DataFrame(columns=["Location","IC","ISMS","OG","OSMS","Total","First Call","Last Call","T_Locations","T_Days"])
+    imei_rows = []
+    for imei, g in df.groupby("IMEI"):
+        _nd = g[g["Call Type"] != "DATA"]
+        imei_rows.append({
+            "IMEI": imei,
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(_nd),
+            "Total Duration": int(g["Duration"].sum()),
+            "First Use": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Use": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "Days Used": int(g["Date"].nunique()),
+        })
+    imei_sum = pd.DataFrame(imei_rows).sort_values("Total", ascending=False) if imei_rows else pd.DataFrame(columns=["IMEI","OG","ISMS","IC","OSMS","Total","Total Duration","First Use","Last Use","Days Used"])
+    night = df.copy()
+    _t = pd.to_datetime(night["Time"], errors="coerce")
+    night["_hour"] = _t.dt.hour + _t.dt.minute/60
+    night = night[(night["_hour"] >= 2) & (night["_hour"] < 8)]
+    if len(night) > 0:
+        night_rows = []
+        for (d, loc, lac, cid), g in night.groupby(["Date","Location","LAC","CID"]):
+            night_rows.append({
+                "Date": d, "Location": loc, "LAC": lac, "CID": cid,
+                "Night Count": len(g),
+                "First Call": g["Time"].min(), "Last Call": g["Time"].max(),
+                "Total Locations": int(g["Location"].nunique()),
+            })
+        night_sum = pd.DataFrame(night_rows).sort_values(["Date","Night Count"], ascending=[True, False])
+    else:
+        night_sum = pd.DataFrame([{"Date":"No record 02:00-08:00","Location":"","LAC":"","CID":"","Night Count":0,"First Call":"","Last Call":"","Total Locations":0}])
+    return raw, cdr_data, summary, loc_sum, imei_sum, night_sum
+
+# ===== CDR JAZZ - NAYA - UFONE JAISE 6 SHEETS =====
+def decode_jazz_bparty(v):
+    s = str(v).strip()
+    if s == "" or s.lower() == "nan":
+        return ""
+    # Agar Hex me naam hai - jaise 4A617A7A = Jazz, 53455454494E47 = SETTING - to decode karo
+    # Sirf tab jab length even hai, sab Hex chars hain, aur decode hone ke baad sab printable letters hain
+    try:
+        if len(s) % 2 == 0 and len(s) >= 4 and all(c in "0123456789ABCDEFabcdef" for c in s):
+            b = bytes([int(s[i:i+2], 16) for i in range(0, len(s), 2)])
+            txt = b.decode("ascii", errors="strict")
+            if all(32 <= ord(ch) <= 126 for ch in txt) and any(ch.isalpha() for ch in txt):
+                return txt.strip()
+    except:
+        pass
+    # Warna number hai - 92 / 0 hatao
+    return clean_number(s)
+
+def jazz_cdr_lac_cid(cell_val):
+    s = str(cell_val).strip().upper()
+    if s == "" or s.lower() == "nan":
+        return "", ""
+    # 7 digit ho to aage 0 laga ke 8 karo
+    if len(s) < 8:
+        s = s.zfill(8)
+    s = s[:8]
+    # Jazz BTS wala ulta formula - pehle 4 ulta = LAC, baad wale 4 ulta = CID
+    lac_hex = s[:4][::-1]
+    cell_hex = s[4:8][::-1]
+    try: lac = int(lac_hex, 16)
+    except: lac = ""
+    try: cid = int(cell_hex, 16)
+    except: cid = ""
+    return lac, cid
+
+def parse_jazz_site_location(v):
+    s = str(v).strip()
+    if s == "" or s.lower() == "nan" or s == "?":
+        return "?", "", ""
+    parts = s.split("|")
+    loc = parts[0].strip()
+    lat = parts[1].strip() if len(parts) > 1 else ""
+    lng = parts[2].strip() if len(parts) > 2 else ""
+    return loc, lat, lng
+
+def read_cdr_jazz_file(f):
+    lname = f.name.lower()
+    f.seek(0)
+    if lname.endswith(".csv"):
+        try:
+            return pd.read_csv(f, dtype=str, encoding="utf-8")
+        except:
+            f.seek(0)
+            return pd.read_csv(f, dtype=str, encoding="latin1")
+    elif lname.endswith(".xlsx") or lname.endswith(".xls"):
+        xls = pd.ExcelFile(f)
+        for sh in xls.sheet_names:
+            try:
+                tmp = pd.read_excel(f, sheet_name=sh, dtype=str, nrows=2)
+                cols = [str(c).strip().upper() for c in tmp.columns]
+                if "APARTY" in cols or "A PARTY" in cols:
+                    return pd.read_excel(f, sheet_name=sh, dtype=str)
+            except:
+                continue
+        return pd.read_excel(f, sheet_name=0, dtype=str)
+    return None
+
+def build_cdr_jazz_output(raw_df):
+    raw = raw_df.copy()
+    raw.columns = [str(c).strip() for c in raw.columns]
+    cmap = {str(c).strip().upper(): str(c).strip() for c in raw.columns}
+    def col(*names):
+        for n in names:
+            if n.upper() in cmap:
+                return cmap[n.upper()]
+        return None
+    cCALL = col("CallType","Call Type"); cA = col("Aparty","A Party","A"); cB = col("BParty","B Party","B")
+    cDT = col("Datetime","DateTime"); cDUR = col("Duration","DUR")
+    cCELL = col("cellid","Cell Id","Cell ID"); cIMEI = col("Imei","IMEI"); cSITE = col("SiteLocation","Site Location")
+    df = pd.DataFrame()
+    df["A Party"] = raw[cA].apply(clean_number) if cA else ""
+    df["B Party"] = raw[cB].apply(decode_jazz_bparty) if cB else ""
+    # CallType - InComing = IC, Outgoing = OG, Incoming SMS = ISMS, Outgoing SMS = OSMS
+    _ct = raw[cCALL].astype(str).str.strip() if cCALL else pd.Series([""]*len(raw))
+    calltypes = []
+    for t in _ct:
+        tl = t.strip().lower()
+        if tl == "incoming sms":
+            calltypes.append("ISMS")
+        elif tl == "outgoing sms":
+            calltypes.append("OSMS")
+        elif tl == "incoming":
+            calltypes.append("IC")
+        elif tl == "outgoing":
+            calltypes.append("OG")
+        else:
+            calltypes.append(t)
+    df["Call Type"] = calltypes
+    _dt = pd.to_datetime(raw[cDT], errors="coerce") if cDT else pd.Series([pd.NaT]*len(raw))
+    df["Date"] = _dt.dt.strftime("%Y-%m-%d")
+    df["Time"] = _dt.dt.strftime("%H:%M:%S")
+    df["Duration"] = pd.to_numeric(raw[cDUR], errors="coerce").fillna(0).astype(int) if cDUR else 0
+    lac_list = []; cid_list = []
+    if cCELL:
+        for v in raw[cCELL]:
+            l, c = jazz_cdr_lac_cid(v)
+            lac_list.append(l); cid_list.append(c)
+    else:
+        lac_list = [""]*len(raw); cid_list = [""]*len(raw)
+    df["LAC"] = lac_list
+    df["CID"] = cid_list
+    df["IMEI"] = raw[cIMEI].astype(str).str.strip() if cIMEI else ""
+    loc_list = []; lat_list = []; lng_list = []
+    if cSITE:
+        for v in raw[cSITE]:
+            lo, la, ln = parse_jazz_site_location(v)
+            loc_list.append(lo); lat_list.append(la); lng_list.append(ln)
+    else:
+        loc_list = [""]*len(raw); lat_list = [""]*len(raw); lng_list = [""]*len(raw)
+    df["Location"] = loc_list
+    df["LAT"] = lat_list
+    df["LNG"] = lng_list
+    df["_dt"] = _dt
+    df["_dur_min"] = df["Duration"] / 60.0
+    # CDR Data - Ufone jaisi 12 column
+    cdr_data = df[["Call Type","A Party","B Party","Date","Time","Duration","IMEI","LAC","CID","Location","LAT","LNG"]].copy()
+    # Summary - Ufone jaisa - DATA column nahi, Total Locations nahi
+    summ_base = df[df["Call Type"] != "DATA"].copy()
+    summ_rows = []
+    for (a,b), g in summ_base.groupby(["A Party","B Party"]):
+        summ_rows.append({
+            "A": a, "B": b,
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(g),
+            "IC (Seconds)": round(g.loc[g["Call Type"]=="IC","_dur_min"].sum()*60, 2),
+            "OG (Seconds)": round(g.loc[g["Call Type"]=="OG","_dur_min"].sum()*60, 2),
+            "Total Seconds": round(g["_dur_min"].sum()*60, 2),
+            "First Call": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Call": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "Total Days": int(g["Date"].nunique()),
+        })
+    summary = pd.DataFrame(summ_rows).sort_values("Total", ascending=False) if summ_rows else pd.DataFrame(columns=["A","B","IC","ISMS","OG","OSMS","Total","IC (Seconds)","OG (Seconds)","Total Seconds","First Call","Last Call","Total Days"])
+    # Location Summary - DATA column nahi
+    loc_base = df[df["Call Type"] != "DATA"].copy()
+    loc_rows = []
+    for loc, g in loc_base.groupby("Location"):
+        loc_rows.append({
+            "Location": loc,
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(g),
+            "First Call": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Call": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "T_Locations": int(g["Location"].nunique()),
+            "T_Days": int(g["Date"].nunique()),
+        })
+    loc_sum = pd.DataFrame(loc_rows).sort_values("Total", ascending=False) if loc_rows else pd.DataFrame(columns=["Location","IC","ISMS","OG","OSMS","Total","First Call","Last Call","T_Locations","T_Days"])
+    # IMEI Summary - Ufone jaisa
+    imei_rows = []
+    for imei, g in df.groupby("IMEI"):
+        _nd = g[g["Call Type"] != "DATA"]
+        imei_rows.append({
+            "IMEI": imei,
+            "OG": int((g["Call Type"]=="OG").sum()),
+            "ISMS": int((g["Call Type"]=="ISMS").sum()),
+            "IC": int((g["Call Type"]=="IC").sum()),
+            "OSMS": int((g["Call Type"]=="OSMS").sum()),
+            "Total": len(_nd),
+            "Total Duration": int(g["Duration"].sum()),
+            "First Use": g["_dt"].min().strftime("%Y-%m-%d") if pd.notna(g["_dt"].min()) else "",
+            "Last Use": g["_dt"].max().strftime("%Y-%m-%d") if pd.notna(g["_dt"].max()) else "",
+            "Days Used": int(g["Date"].nunique()),
+        })
+    imei_sum = pd.DataFrame(imei_rows).sort_values("Total", ascending=False) if imei_rows else pd.DataFrame(columns=["IMEI","OG","ISMS","IC","OSMS","Total","Total Duration","First Use","Last Use","Days Used"])
+    # Night Stay - 2am to 8am - First Call / Last Call / Total Locations
+    night = df.copy()
+    _t = pd.to_datetime(night["Time"], errors="coerce")
+    night["_hour"] = _t.dt.hour + _t.dt.minute/60
+    night = night[(night["_hour"] >= 2) & (night["_hour"] < 8)]
+    if len(night) > 0:
+        night_rows = []
+        for (d, loc, lac, cid), g in night.groupby(["Date","Location","LAC","CID"]):
+            night_rows.append({
+                "Date": d, "Location": loc, "LAC": lac, "CID": cid,
+                "Night Count": len(g),
+                "First Call": g["Time"].min(), "Last Call": g["Time"].max(),
+                "Total Locations": int(g["Location"].nunique()),
+            })
+        night_sum = pd.DataFrame(night_rows).sort_values(["Date","Night Count"], ascending=[True, False])
+    else:
+        night_sum = pd.DataFrame([{"Date":"No record 02:00-08:00","Location":"","LAC":"","CID":"","Night Count":0,"First Call":"","Last Call":"","Total Locations":0}])
+    return raw, cdr_data, summary, loc_sum, imei_sum, night_sum
+
+
+# ==================== TAB 1 - UFONE BTS - .txt ====================
+if selected_tab == 0 and st.session_state.mode == "BTS":
+    st.subheader("Ufone - .txt files")
+    uploaded_files = st.file_uploader("Upload Ufone .txt files", type=["txt"], accept_multiple_files=True, key="ufone")
+    if uploaded_files:
+        all_dfs=[]
+        for uploaded in uploaded_files:
+            try: df=pd.read_csv(uploaded, sep="\t", encoding="utf-16", dtype=str)
+            except: uploaded.seek(0); df=pd.read_csv(uploaded, sep="\t", encoding="utf-8", dtype=str)
+            df.columns=[c.strip() for c in df.columns]; all_dfs.append(df)
+        df=pd.concat(all_dfs, ignore_index=True); dt=pd.to_datetime(df["CALL_START_TIME"], errors="coerce")
+        final=pd.DataFrame(); final["Call Type"]=[("In SMS" if ("INCOMING" in str(_d).upper() or "INBOUND" in str(_d).upper()) else "Out SMS") if "SMS" in str(_t).upper() else ("In Call" if ("INCOMING" in str(_d).upper() or "INBOUND" in str(_d).upper()) else "Out Call") if ("VOICE" in str(_t).upper() or "CALL" in str(_t).upper()) else ("Data In" if ("INCOMING" in str(_d).upper() or "INBOUND" in str(_d).upper()) else "Data Out") if ("DATA" in str(_t).upper() or "INTERNET" in str(_t).upper() or "GPRS" in str(_t).upper()) else "Out Call" for _t, _d in zip(df["CALL_TYPE_NAME"].astype(str), df["CALL_INBOUND_OUTBOUND_DESC"].astype(str))]; final["A Party"]=df["A_NUMBER"].apply(clean_number); final["B Party"]=df["B_NUMBER"].apply(clean_number); final["Date"]=dt.dt.strftime("%d-%m-%y"); final["Time"]=dt.dt.strftime("%H:%M:%S"); final["Duration"]=pd.to_numeric(df["CALL_DURATION"], errors="coerce").fillna(0).astype(int); final["IMEI"]=df["IMEI"]; cell=df["CELL_ID"].astype(str).str.strip(); final["LAC"]=cell.str[:5]; final["Cell ID"]=cell.str[5:]; final["Network"]="UFONE"; final=add_extra_columns(final, dt)
+        st.success(f"Done! {len(uploaded_files)} files, Total {len(final)} calls, {final['A Party'].nunique()} unique numbers")
+        download_section(final, "Ufone_Cleaned.xlsx")
+
+# ==================== TAB 2 - JAZZ BTS ====================
+if selected_tab == 1 and st.session_state.mode == "BTS":
+    st.subheader("Jazz - .xlsx files")
+    uploaded_jazz = st.file_uploader("Upload Jazz .xlsx files", type=["xlsx","xls"], accept_multiple_files=True, key="jazz")
+    if uploaded_jazz:
+        all_dfs=[]
+        for uploaded in uploaded_jazz:
+            df=pd.read_excel(uploaded, dtype=str); df.columns=[c.strip() for c in df.columns]; all_dfs.append(df)
+        df=pd.concat(all_dfs, ignore_index=True); raw=pd.to_numeric(df["Date And Time"], errors="coerce"); dt=pd.to_datetime(raw, unit="D", origin="1899-12-30", errors="coerce").combine_first(pd.to_datetime(df["Date And Time"], errors="coerce"))
+        def jazz_lac_cell(cell_val):
+            s=str(cell_val).strip(); lac_hex=s[:4][::-1]; cell_hex=s[4:8][::-1]
+            try: lac=int(lac_hex,16)
+            except: lac=""
+            try: cellid=int(cell_hex,16)
+            except: cellid=""
+            return lac,cellid
+        lac_list=[]; cell_list=[]
+        for v in df["Cell ID"]:
+            l,c=jazz_lac_cell(v); lac_list.append(l); cell_list.append(c)
+        final=pd.DataFrame(); final["Call Type"]=[("In SMS" if "INCOMING" in str(_t).upper() else "Out SMS") if "SMS" in str(_t).upper() else ("In Call" if "INCOMING" in str(_t).upper() else "Out Call") for _t in df["Call Type"].astype(str)]; final["A Party"]=df["A-Party"].apply(clean_number); final["B Party"]=df["B-Party"].apply(clean_number); final["Date"]=dt.dt.strftime("%d-%m-%y"); final["Time"]=dt.dt.strftime("%H:%M:%S"); final["Duration"]=pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int); final["IMEI"]=df["IMEI"]; final["LAC"]=lac_list; final["Cell ID"]=cell_list; final["Network"]="JAZZ"; final=add_extra_columns(final, dt)
+        st.success(f"Done! {len(uploaded_jazz)} files, Total {len(final)} calls, {final['A Party'].nunique()} unique numbers")
+        download_section(final, "Jazz_Cleaned.xlsx")
+
+# ==================== TAB 3 - TELENOR BTS ====================
+if selected_tab == 2 and st.session_state.mode == "BTS":
+    st.subheader("Telenor - .csv files")
+    uploaded_telenor = st.file_uploader("Upload Telenor Incoming + Outgoing .csv files", type=["csv"], accept_multiple_files=True, key="telenor")
+    if uploaded_telenor:
+        all_final=[]
+        for uploaded in uploaded_telenor:
+            df=pd.read_csv(uploaded, dtype=str); df.columns=[c.strip() for c in df.columns]; df=df.dropna(subset=["MSISDN"]); df=df[df["MSISDN"].astype(str).str.strip()!=""]; dt=df["CALL_START_DT_TM"].apply(parse_telenor_date); tmp=pd.DataFrame(); ind=df["INBOUND_OUTBOUND_IND"].astype(str).str.strip(); direction=ind.map({"0":"INTERNET","1":"OUTGOING","2":"INCOMING"}).fillna(ind); real_type=df["CALL_TYPE"].astype(str).str.strip().str.upper() if "CALL_TYPE" in df.columns else pd.Series(["CALL"]*len(df)); merged=[]
+            for d,t in zip(direction, real_type):
+                if t=="GPRS" or d=="INTERNET": merged.append("GPRS")
+                elif d=="INCOMING" and t=="CALL": merged.append("In Call")
+                elif d=="OUTGOING" and t=="CALL": merged.append("Out Call")
+                elif d=="INCOMING" and t=="SMS": merged.append("In SMS")
+                elif d=="OUTGOING" and t=="SMS": merged.append("Out SMS")
+                elif d=="INCOMING": merged.append("In "+t.title())
+                elif d=="OUTGOING": merged.append("Out "+t.title())
+                else: merged.append(t.title())
+            tmp["Call Type"]=merged; tmp["A Party"]=df["MSISDN"].apply(clean_number); tmp["B Party"]=df["CALL_DIALED_NUM"].apply(clean_number) if "CALL_DIALED_NUM" in df.columns else df["CALL_ORIG_NUM"].apply(clean_number); tmp["Date"]=dt.dt.strftime("%d-%m-%y"); tmp["Time"]=dt.dt.strftime("%H:%M:%S"); tmp["Duration"]=pd.to_numeric(df["Call_Network_Volume"], errors="coerce").fillna(0).astype(int); tmp["IMEI"]=df["IMEI"]; tmp["LAC"]=df["Lac_Id"]; tmp["Cell ID"]=df["Site_Id"]; tmp["Network"]="TELENOR"; tmp["_dt"]=dt; all_final.append(tmp)
+        final=pd.concat(all_final, ignore_index=True); dt_all=final["_dt"]; final=final.drop(columns=["_dt"]); final=add_extra_columns(final, dt_all)
+        st.success(f"Done! {len(uploaded_telenor)} files, Total {len(final)} calls, {final['A Party'].nunique()} unique numbers")
+        download_section(final, "Telenor_Cleaned.xlsx")
+
+# ==================== TAB 4 - ZONG BTS ====================
+if selected_tab == 3 and st.session_state.mode == "BTS":
+    st.subheader("Zong - .xlsx files")
+    uploaded_zong = st.file_uploader("Upload Zong .xlsx files", type=["xlsx","xls"], accept_multiple_files=True, key="zong")
+    if uploaded_zong:
+        all_dfs=[]
+        for uploaded in uploaded_zong:
+            df=pd.read_excel(uploaded, dtype=str); df.columns=[c.strip() for c in df.columns]; all_dfs.append(df)
+        df=pd.concat(all_dfs, ignore_index=True); dt=pd.to_datetime(df["STRT_TM"], errors="coerce"); final=pd.DataFrame(); dir_col=df["DIR_FLG"].astype(str).str.strip().str.lower(); final["Call Type"]=dir_col.map({"incomming":"In Call","incoming":"In Call","outgoing":"Out Call","outcomming":"Out Call"}).fillna(df["DIR_FLG"]); final["A Party"]=df["DLG_NO"].apply(clean_number); final["B Party"]=df["DLD_NO"].apply(clean_number); final["Date"]=dt.dt.strftime("%d-%m-%y"); final["Time"]=dt.dt.strftime("%H:%M:%S")
+        _cols = {str(c).strip().upper(): str(c).strip() for c in df.columns}
+        _min_col = None; _sec_col = None
+        for k,v in _cols.items():
+            if "MIN" in k and "MINUTE" in k:
+                _min_col = v
+            if k == "SEC" or "SECOND" in k:
+                _sec_col = v
+        if _min_col is not None and _sec_col is not None:
+            _m = pd.to_numeric(df[_min_col], errors="coerce").fillna(0)
+            _s = pd.to_numeric(df[_sec_col], errors="coerce").fillna(0)
+            final["Duration"] = (_m*60 + _s).astype(int)
+        else:
+            final["Duration"]=pd.to_numeric(df["DRTN"], errors="coerce").fillna(0).astype(int)
+        imei_1=df["CLD_IMIE"].astype(str).str.strip() if "CLD_IMIE" in df.columns else ""; imei_2=df["CLG_IMEI"].astype(str).str.strip() if "CLG_IMEI" in df.columns else ""; merged_imei=[]
+        for a,b in zip(imei_1, imei_2):
+            if str(a).strip() != "" and str(a).lower() != "nan": merged_imei.append(str(a).strip())
+            elif str(b).strip() != "" and str(b).lower() != "nan": merged_imei.append(str(b).strip())
+            else: merged_imei.append("")
+        final["IMEI"]=merged_imei; final["LAC"]=df["LAC_ID"]; final["Cell ID"]=df["CELL_ID"]; final["Network"]="ZONG"; final=add_extra_columns(final, dt)
+        st.success(f"Done! {len(uploaded_zong)} files, Total {len(final)} calls, {final['A Party'].nunique()} unique numbers")
+        download_section(final, "Zong_Cleaned.xlsx")
+
+# ==================== TAB 5 - ALL BTS ====================
+if selected_tab == 4 and st.session_state.mode == "BTS":
+    st.subheader("All BTS")
+    st.info("Upload Ufone + Jazz + Telenor + Zong files together")
+    c1,c2,c3,c4=st.columns(4)
+    with c1: filter_date=st.date_input("Date - BTS", value=dt_date(2026,10,22))
+    with c2: start_time=st.time_input("Start Time", value=pd.to_datetime("00:00").time())
+    with c3: end_time=st.time_input("End Time", value=pd.to_datetime("23:59").time())
+    with c4: use_filter=st.checkbox("Apply Date + Time Filter", value=False)
+    uploaded_all=st.file_uploader("Upload All BTS files - txt / xlsx / csv", type=["txt","xlsx","xls","csv"], accept_multiple_files=True, key="all_bts")
+    if uploaded_all:
+        all_final=[]
+        for uploaded in uploaded_all:
+            fname=uploaded.name; lname=fname.lower()
+            try:
+                if lname.endswith(".txt"):
+                    try: uploaded.seek(0); df_raw=pd.read_csv(uploaded, sep="\t", encoding="utf-16", dtype=str)
+                    except: uploaded.seek(0); df_raw=pd.read_csv(uploaded, sep="\t", encoding="utf-8", dtype=str)
+                elif lname.endswith(".csv"): uploaded.seek(0); df_raw=pd.read_csv(uploaded, dtype=str)
+                else: uploaded.seek(0); df_raw=pd.read_excel(uploaded, dtype=str)
+            except Exception as e: st.warning(f"{fname} could not be opened: {e}"); continue
+            df_raw.columns=[c.strip() for c in df_raw.columns]; net=detect_network(df_raw, fname)
+            if net=="UFONE":
+                _tmp = parse_ufone_df(df_raw)
+                _tmp["A Party"] = _tmp["A Party"].astype(str).str.lstrip("0").str.replace(r"^92", "", regex=True)
+                all_final.append(_tmp)
+            elif net=="JAZZ": all_final.append(parse_jazz_df(df_raw))
+            elif net=="TELENOR": all_final.append(parse_telenor_df(df_raw))
+            elif net=="ZONG": all_final.append(parse_zong_df(df_raw))
+            else: st.warning(f"{fname} - Network not recognized, skipped")
+        if all_final:
+            merged=pd.concat(all_final, ignore_index=True); total_before=len(merged)
+            if use_filter:
+                mask=(merged["_dt"].dt.date==filter_date)&(merged["_dt"].dt.time>=start_time)&(merged["_dt"].dt.time<=end_time); merged=merged[mask]; st.success(f"Filter applied! Before: {total_before} | After filter: {len(merged)}")
+            else: st.success(f"Done! {len(uploaded_all)} files, Total {len(merged)} calls")
+            if len(merged)>0:
+                dt_all=merged["_dt"]; final=merged.drop(columns=["_dt"]); final=add_extra_columns(final, dt_all); st.dataframe(final.groupby("Network").agg(Total_Calls=("Call Type","count")).reset_index()); download_section(final, "All_BTS_Merged.xlsx")
+
+# =====================================================================
+# MERGED - NAYA CDR ANALYSER (Is wale Code ka Order)
+# Purane Code ka Single CDR Analyser (TAB 6-9) YAHAN SE CUT kar diya gaya hai
+# Kyun ke wo cheez is Naye Analyser me pehle se hai - Double nahi rakha
+# Logic: Purane Code ke parse_*_df() hi use ho rahe hain - Unko hath nahi lagaya
+# Sirf: Overview Pehle Page par + Table + Header Colour + Tab Colour + Border lagaya hai
+# Sheets Order: Overview | CDR Data | Summary | Location Summary | IMEI Summary | FCLC | FCLC Summary | Night Stay
+# =====================================================================
+# Call Type Colours - IC / OG / ISMS / OSMS / DATA (GPRS / Internet ka aik Naam = DATA) - har aik ka alag Colour
+# NOTE: Overview me colour NAHI - Overview plain, left aligned, chhota font, full naam. Type column me sirf text colour rehta hai.
+_TYPE_COLORS = {
+    "IC": ("D9EAD3", "38761D"),
+    "OG": ("D9EAF3", "1F4E78"),
+    "ISMS": ("FCE5CD", "B45F06"),
+    "OSMS": ("D9D2E9", "674EA7"),
+    "DATA": ("D9D9D9", "434343"),
+}
+def _light_tint(hex6, frac=0.85):
+    # Tab colour ko white se mila kar halka tint - Table ki alternate rows ke liye
+    try:
+        h = str(hex6).strip().lstrip("#")
+        r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+        r = int(r + (255 - r) * frac); g = int(g + (255 - g) * frac); b = int(b + (255 - b) * frac)
+        return f"{r:02X}{g:02X}{b:02X}"
+    except Exception:
+        return "FFFFFF"
+
+# Overview ke liye full naam - IC -> In Call, OG -> Out Call, ISMS -> In SMS, OSMS -> Out SMS, DATA -> Data
+_TYPE_FULL = {"IC": "In Call", "OG": "Out Call", "ISMS": "In SMS", "OSMS": "Out SMS", "DATA": "Data"}
+def _map_type_label(v):
+    s = str(v).strip().upper()
+    if s in _TYPE_COLORS: return s
+    sl = s.lower()
+    if "in sms" in sl: return "ISMS"
+    if "out sms" in sl: return "OSMS"
+    if "in call" in sl: return "IC"
+    if "out call" in sl: return "OG"
+    if "gprs" in sl or "data" in sl or "internet" in sl: return "DATA"
+    return ""
+
+def _style_overview_sheet(ws):
+    # Overview - PLAIN, NO COLOUR, LEFT ALIGNED, CHHOTA FONT
+    # Title 14 bold, Section title 11 bold, Table header 10 bold, Data 10
+    # Sab left aligned, koi fill / colour nahi. Likha hua wahi, sirf IC/OG waghera ke full naam.
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    thin = Border(left=Side(style="thin", color="B0B0B0"), right=Side(style="thin", color="B0B0B0"), top=Side(style="thin", color="B0B0B0"), bottom=Side(style="thin", color="B0B0B0"))
+    _left = Alignment(horizontal="left", vertical="center", wrap_text=True)
+    _left_top = Alignment(horizontal="left", vertical="center", wrap_text=False)
+    try: ws.merge_cells("A1:B1")
+    except Exception: pass
+    try: ws.merge_cells("A2:B2")
+    except Exception: pass
+    if ws.max_row >= 1:
+        for _c in ws[1]:
+            _c.fill = PatternFill(); _c.font = Font(bold=True, size=14); _c.alignment = _left_top
+        ws.row_dimensions[1].height = 26
+    if ws.max_row >= 2:
+        for _c in ws[2]:
+            _c.fill = PatternFill(); _c.font = Font(bold=True, size=10); _c.alignment = _left_top
+        ws.row_dimensions[2].height = 18
+    for _row in ws.iter_rows(min_row=3):
+        _a = _row[0].value; _b = _row[1].value if len(_row) > 1 else None
+        if _a is None or str(_a).strip() == "":
+            continue
+        if (_b is None or str(_b).strip() == "") and str(_a) in ("Summary","Call Type Summary","Most Contacted Numbers (B)","Most Visited Locations","Devices (IMEI)","CDRs by Network","Top IMEI (5)","Most Contacted Numbers (5)","Contents (click to open)"):
+            for _c in _row:
+                _c.fill = PatternFill(); _c.font = Font(bold=True, size=11); _c.alignment = _left; _c.border = thin
+        elif str(_a) in ("Call Type","Number","Location","IMEI","Network") and str(_b).strip() == "Records":
+            for _c in _row:
+                _c.fill = PatternFill(); _c.font = Font(bold=True, size=10); _c.alignment = _left; _c.border = thin
+        elif str(_a) in _TYPE_COLORS and str(_b).strip() != "":
+            # Overview me Call Type wali row - colour NAHI, sirf plain text (full naam pehle se likha hua hai)
+            for _c in _row:
+                _c.fill = PatternFill(); _c.font = Font(size=10); _c.alignment = _left; _c.border = thin
+        else:
+            _row[0].font = Font(bold=True, size=10); _row[0].alignment = _left
+            if len(_row) > 1:
+                _row[1].font = Font(size=10); _row[1].alignment = _left
+            for _c in _row: _c.border = thin
+    # ---- Overview ke har section ka ALAG Table - TableStyleLight9 (plain, no colour) ----
+    # Har hissa alag Table: Summary (4-10) aik Table, khali line 11 Table me NAHI,
+    # Call Type Summary (12-18) alag Table, khali line 19 NAHI, Most Contacted (20-26) alag Table...
+    # Jin sections ki header row nahi (Summary, Contents) unka Table headerRowCount=0 se banta hai.
+    from openpyxl.worksheet.table import Table, TableStyleInfo, TableColumn
+    _ov_titles = {"Summary", "Call Type Summary", "Most Contacted Numbers (B)", "Most Visited Locations", "Devices (IMEI)", "CDRs by Network", "Top IMEI (5)", "Most Contacted Numbers (5)", "Contents (click to open)"}
+    _rr = 1
+    _tbl_n = 0
+    while _rr <= ws.max_row:
+        _av = ws.cell(row=_rr, column=1).value
+        _as = str(_av).strip() if _av is not None else ""
+        if _as in _ov_titles:
+            _ds = _rr + 1
+            while _ds <= ws.max_row and (ws.cell(row=_ds, column=1).value is None or str(ws.cell(row=_ds, column=1).value).strip() == ""):
+                _ds += 1
+            if _ds > ws.max_row:
+                _rr += 1; continue
+            _de = _ds
+            while _de <= ws.max_row:
+                _vv = ws.cell(row=_de, column=1).value
+                _vs = str(_vv).strip() if _vv is not None else ""
+                # Contents ke andar "Summary" wali row bhi data hai, section NAHI - is liye Contents me title par NAHI rukna
+                if _vs == "" or (_vs in _ov_titles and _as != "Contents (click to open)"):
+                    break
+                _de += 1
+            _de -= 1
+            if _de < _ds:
+                _rr = _ds; continue
+            _tbl_n += 1
+            _safe = "".join(ch if ch.isalnum() else "_" for ch in _as)
+            try:
+                _first_a = str(ws.cell(row=_ds, column=1).value or "").strip()
+                _first_b = str(ws.cell(row=_ds, column=2).value or "").strip()
+                _has_header = (_first_b == "Records" and _first_a in ("Call Type", "Number", "Location", "IMEI", "Network"))
+                if _has_header:
+                    for _c2 in range(1, 3):
+                        _hc = ws.cell(row=_ds, column=_c2)
+                        _hc.fill = PatternFill("solid", fgColor="1F4E78")
+                        _hc.font = Font(bold=True, size=10, color="FFFFFF")
+                    _tab = Table(displayName=f"Table_Overview_{_safe}_{_tbl_n}", ref=f"A{_ds}:B{_de}")
+                    _tab.tableColumns = [TableColumn(id=1, name=_first_a), TableColumn(id=2, name=_first_b)]
+                else:
+                    # Summary / Contents - koi header row nahi, Table bina header ke
+                    _tab = Table(displayName=f"Table_Overview_{_safe}_{_tbl_n}", ref=f"A{_ds}:B{_de}")
+                    _tab.headerRowCount = 0
+                    _tab.tableColumns = [TableColumn(id=1, name="Item"), TableColumn(id=2, name="Value")]
+                _tab.tableStyleInfo = TableStyleInfo(name="TableStyleLight9", showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)
+                if _tab.autoFilter is not None:
+                    _tab.autoFilter.ref = _tab.ref
+                ws.add_table(_tab)
+                # Overview Table ki body - white / Overview Tab colour ka halka tint alternate
+                _ov_tint = _light_tint("1F4E78", 0.85)
+                for _rr2 in range(_ds, _de + 1):
+                    if _has_header and _rr2 == _ds:
+                        continue
+                    _bf2 = PatternFill("solid", fgColor=_ov_tint) if ((_rr2 - _ds) % 2 == 1) else PatternFill("solid", fgColor="FFFFFF")
+                    for _c2 in range(1, 3):
+                        ws.cell(row=_rr2, column=_c2).fill = _bf2
+            except Exception:
+                pass
+            _rr = _de + 1
+        else:
+            _rr += 1
+    ws.column_dimensions["A"].width = 46
+    ws.column_dimensions["B"].width = 20
+    ws.freeze_panes = "A3"
+
+def _colour_type_column(ws, col_name, start_row=2):
+    # CDR Data / Master File / Cleaned - Type wali Column ke Cells ko Call Type Colour me rang do (Values waisi hi)
+    # Sirf TEXT ko colour, fill Table jaisa hi rehta hai
+    from openpyxl.styles import Font, PatternFill, Alignment
+    _col = None
+    for _c in ws[1]:
+        if _c.value is not None and str(_c.value).strip() == col_name:
+            _col = _c.column; break
+    if _col is None: return
+    for _r in range(start_row, ws.max_row + 1):
+        _cell = ws.cell(row=_r, column=_col)
+        _tv = _map_type_label(_cell.value)
+        if _tv in _TYPE_COLORS:
+            _fill, _font = _TYPE_COLORS[_tv]
+            _cell.font = Font(color=_font, bold=True, size=12)
+            _cell.alignment = Alignment(horizontal="center", vertical="center")
+
+def _style_merged_excel(writer, tab_colors):
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.worksheet.table import Table, TableStyleInfo, TableColumn
+    from openpyxl.utils import get_column_letter
+    thin = Border(left=Side(style="thin", color="B0B0B0"), right=Side(style="thin", color="B0B0B0"), top=Side(style="thin", color="B0B0B0"), bottom=Side(style="thin", color="B0B0B0"))
+    for ws in writer.sheets.values():
+        ws.sheet_properties.tabColor = tab_colors.get(ws.title, "1F4E78")
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        _sc = str(tab_colors.get(ws.title, "1F4E78"))
+        for cell in ws[1]:
+            if cell.value is not None:
+                cell.fill = PatternFill("solid", fgColor=_sc)
+                cell.font = Font(color="FFFFFF", bold=True, size=13)
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.border = thin
+        if ws.title == "Overview":
+            _style_overview_sheet(ws)
+            continue
+        for row in ws.iter_rows():
+            for cell in row:
+                if cell.border.top.style is None:
+                    cell.border = thin
+        for col in ws.columns:
+            letter = col[0].column_letter
+            hdr = str(ws.cell(row=1, column=col[0].column).value or "")
+            mx = len(hdr)
+            for c in list(col)[1:201]:
+                if c.value is not None:
+                    mx = max(mx, len(str(c.value)))
+            if "Location" in hdr:
+                w = min(max(26, mx+2), 46)
+            else:
+                w = min(max(11, mx+2), 28)
+            ws.column_dimensions[letter].width = w
+        # Call Type Colour - CDR Data (Type) / Master File (Call Type) - Values waisi hi, sirf Colour
+        if ws.title == "CDR Data":
+            _colour_type_column(ws, "Type", start_row=2)
+        elif ws.title == "Master File":
+            _colour_type_column(ws, "Call Type", start_row=2)
+        if ws.title == "FCLC":
+            _colour_type_column(ws, "Type", start_row=2)
+        if ws.title == "FCLC":
+            _hdr = {}
+            for _ci in range(1, ws.max_column + 1):
+                _hv = ws.cell(row=1, column=_ci).value
+                if _hv is not None: _hdr[str(_hv).strip()] = _ci
+            _bcol = _hdr.get("B"); _loccol = _hdr.get("Location")
+            for _r in range(2, ws.max_row + 1):
+                if _bcol is not None:
+                    ws.cell(row=_r, column=_bcol).alignment = Alignment(horizontal="center", vertical="center")
+                if _loccol is not None:
+                    ws.cell(row=_r, column=_loccol).alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        # Table ki body ka colour - usi sheet ke Tab colour jaisa (white / halka tint alternate)
+        _tint = _light_tint(_sc, 0.85)
+        for _r in range(2, ws.max_row + 1):
+            _bf = PatternFill("solid", fgColor=_tint) if ((_r - 2) % 2 == 1) else PatternFill("solid", fgColor="FFFFFF")
+            for _c in range(1, ws.max_column + 1):
+                ws.cell(row=_r, column=_c).fill = _bf
+        try:
+            max_row, max_col = ws.max_row, ws.max_column
+            if max_row > 1 and max_col > 0:
+                ref = f"A1:{get_column_letter(max_col)}{max_row}"
+                safe = "".join(ch if ch.isalnum() else "_" for ch in ws.title)
+                tab = Table(displayName=f"Table_{safe}", ref=ref)
+                tab.tableStyleInfo = TableStyleInfo(name="TableStyleMedium15", showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)
+                cols = []
+                seen = {}
+                for idx, cell in enumerate(ws[1], start=1):
+                    # Excel ka Rule: TableColumn ka Naam Header Cell se EXACT match hona chahiye
+                    # Space ko _ karne se Excel "Table part failed" Repair dikhata hai - is liye sanitise NAHI
+                    h = str(cell.value).strip() if cell.value is not None else f"Column{idx}"
+                    if h == "": h = f"Column{idx}"
+                    if h in seen:
+                        seen[h]+=1; h=f"{h}_{seen[h]}"
+                    else: seen[h]=1
+                    cols.append(TableColumn(id=idx, name=h))
+                tab.tableColumns = cols
+                if tab.autoFilter is not None:
+                    tab.autoFilter.ref = tab.ref
+                ws.add_table(tab)
+        except Exception:
+            pass
+        ws.freeze_panes = "A2"
+
+
+
+def _build_new_cdr_excel(final_df, a_party, network, period_text):
+    out = final_df.copy()
+    cdr = pd.DataFrame()
+    cdr["A"] = out["A Party"].astype(str)
+    cdr["B"] = out["B Party"].astype(str)
+    def _map_type(v):
+        s=str(v).strip().lower()
+        if "in sms" in s: return "ISMS"
+        if "out sms" in s: return "OSMS"
+        if "in call" in s: return "IC"
+        if "out call" in s: return "OG"
+        if "gprs" in s or "data" in s: return "DATA"
+        return str(v).strip()
+    cdr["Type"] = out["Call Type"].apply(_map_type)
+    cdr["Date"] = out["Date"].astype(str)
+    cdr["Time"] = out["Time"].astype(str)
+    cdr["Duration Sec"] = pd.to_numeric(out["Duration"], errors="coerce").fillna(0).astype(int)
+    cdr["IMEI"] = out["IMEI"].astype(str)
+    cdr["LAC"] = out["LAC"].astype(str)
+    cdr["CID"] = out["Cell ID"].astype(str)
+    # Location: Parser se asal Location aayi ho (Zong SITE_ADDRESS) to wahi, warna purana LAC/CID wala
+    if "Location" in out.columns and str(out["Location"].astype(str).str.strip().replace({"nan":""}).str.cat()).strip() != "":
+        cdr["Location"] = out["Location"].astype(str).replace({"nan":""}).fillna("")
+    else:
+        cdr["Location"] = "LAC " + cdr["LAC"] + " / CID " + cdr["CID"]
+    cdr["Lat"] = out["Lat"].astype(str).replace({"nan":""}).fillna("") if "Lat" in out.columns else ""
+    cdr["Lng"] = out["Lng"].astype(str).replace({"nan":""}).fillna("") if "Lng" in out.columns else ""
+    # Date ko String NAHI, asal tareekh banao - warna "01-08-26" < "31-07-26" (String min/max galat -> Period/FCLC ulta)
+    cdr["_dt2"] = pd.to_datetime(out["_dt"], errors="coerce") if "_dt" in out.columns else pd.to_datetime(cdr["Date"], errors="coerce", dayfirst=True)
+    cdr["_dt2"] = cdr["_dt2"].fillna(pd.to_datetime(cdr["Date"], format="%Y-%m-%d", errors="coerce"))
+    cdr["_dt2"] = cdr["_dt2"].fillna(pd.to_datetime(cdr["Date"], format="%d-%m-%y", errors="coerce"))
+    def _fd(_s):
+        return _s.strftime("%d-%m-%y") if pd.notna(_s) else ""
+    total = len(cdr); days = cdr["Date"].nunique() if total else 0
+    distinct_b = cdr["B"].nunique() if total else 0
+    distinct_loc = cdr["Location"].nunique() if total else 0
+    distinct_imei = cdr["IMEI"].nunique() if total else 0
+    summ=[]
+    for b,g in cdr.groupby("B"):
+        summ.append([a_party,b,(g["Type"]=="IC").sum(),(g["Type"]=="ISMS").sum(),(g["Type"]=="OG").sum(),(g["Type"]=="OSMS").sum(),len(g),int(g[g["Type"]=="IC"]["Duration Sec"].sum()//60),int(g[g["Type"]=="OG"]["Duration Sec"].sum()//60),int(g["Duration Sec"].sum()//60),_fd(g["_dt2"].min()),_fd(g["_dt2"].max()),g["Date"].nunique(),g["Location"].nunique()])
+    summary_df=pd.DataFrame(summ,columns=["A","B","IC","ISMS","OG","OSMS","Total","IC Minutes","OG Minutes","Total Minutes","First Call","Last Call","Total Days","Total Locations"])
+    if not summary_df.empty: summary_df=summary_df.sort_values(["Total Days","Total"],ascending=False)
+    locs=[]
+    for loc,g in cdr.groupby("Location"):
+        locs.append([loc,(g["Type"]=="IC").sum(),(g["Type"]=="ISMS").sum(),(g["Type"]=="OG").sum(),(g["Type"]=="OSMS").sum(),len(g),_fd(g["_dt2"].min()),_fd(g["_dt2"].max()),len(g),g["Date"].nunique()])
+    loc_df=pd.DataFrame(locs,columns=["Location","IC","ISMS","OG","OSMS","Total","First Call","Last Call","Visits","Days"])
+    if not loc_df.empty: loc_df=loc_df.sort_values("Total",ascending=False)
+    imeis=[]
+    for im,g in cdr.groupby("IMEI"):
+        imeis.append([im,(g["Type"]=="OG").sum(),(g["Type"]=="ISMS").sum(),(g["Type"]=="IC").sum(),(g["Type"]=="OSMS").sum(),len(g),int(g["Duration Sec"].sum()),_fd(g["_dt2"].min()),_fd(g["_dt2"].max()),g["Date"].nunique()])
+    imei_df=pd.DataFrame(imeis,columns=["IMEI","OG","ISMS","IC","OSMS","Total","Total Duration Sec","First Use","Last Use","Days Used"])
+    if not imei_df.empty:
+        imei_df=imei_df.sort_values("Days Used",ascending=False)
+        imei_df.loc[len(imei_df)]=["TOTAL",imei_df["OG"].sum(),imei_df["ISMS"].sum(),imei_df["IC"].sum(),imei_df["OSMS"].sum(),imei_df["Total"].sum(),imei_df["Total Duration Sec"].sum(),None,None,None]
+    fclc_rows=[]; fclc_summ=[]; night=[]
+    for d,g in cdr.sort_values("_dt2").groupby("Date", sort=False):
+        g2=g.sort_values("Time"); first=g2.iloc[0]; last=g2.iloc[-1]
+        fclc_rows.append([first["A"],first["B"],first["IMEI"],first["Type"],first["Date"],first["Time"],first["Duration Sec"],first["LAC"],first["CID"],first["Location"],first["Lat"],first["Lng"], "First Call"])
+        fclc_rows.append([last["A"],last["B"],last["IMEI"],last["Type"],last["Date"],last["Time"],last["Duration Sec"],last["LAC"],last["CID"],last["Location"],last["Lat"],last["Lng"], "Last Call"])
+        # Night Stay - LAC/CID NAHI, Lat/Lng - aakhri call ki jagah (Lat/Lng) + pehli call ka time/jagah
+        night.append([d, last["Time"], last["Location"], last["Lat"], last["Lng"], first["Time"], first["Location"], "Night Stay"])
+        fclc_summ.append([d, first["Time"], first["Location"], last["Time"], last["Location"], len(g), (g["Type"]=="IC").sum(), (g["Type"]=="OG").sum(), (g["Type"]=="ISMS").sum(), (g["Type"]=="OSMS").sum(), round(g["Duration Sec"].sum()/60,1)])
+    fclc_df=pd.DataFrame(fclc_rows,columns=["A","B","IMEI","Type","Date","Time","Duration Sec","LAC","CID","Location","Lat","Lng","First Last"])
+    fclc_summ_df=pd.DataFrame(fclc_summ,columns=["Date","First Call","First Call Location","Last Call","Last Call Location","Records","IC","OG","ISMS","OSMS","Talk Min"])
+    # FCLC Location Summary - PIC WALI - har Location kitne din Day START / END hui
+    _fl=[]
+    _all_locs = sorted([_x for _x in set(fclc_summ_df["First Call Location"].dropna().astype(str).tolist()) | set(fclc_summ_df["Last Call Location"].dropna().astype(str).tolist()) if _x.strip() not in ("", "nan", "None")]) if len(fclc_summ_df) else []
+    for _loc in _all_locs:
+        _first_days = int((fclc_summ_df["First Call Location"].astype(str) == _loc).sum())
+        _last_days = int((fclc_summ_df["Last Call Location"].astype(str) == _loc).sum())
+        _either = fclc_summ_df[(fclc_summ_df["First Call Location"].astype(str) == _loc) | (fclc_summ_df["Last Call Location"].astype(str) == _loc)]
+        _fl.append([_loc, _first_days, _last_days, int(_either["Date"].nunique()) if len(_either) else 0])
+    fclc_loc_df=pd.DataFrame(_fl,columns=["Location","As First Call (days)","As Last Call (days)","Total Days"])
+    if not fclc_loc_df.empty: fclc_loc_df=fclc_loc_df.sort_values("Total Days",ascending=False)
+    night_df=pd.DataFrame(night,columns=["Date","Last Call Time","Night Stay Location","Lat","Lng","First Call Time","First Call Location","Type"])
+    # Overview - PLAIN, NO COLOUR, LEFT ALIGNED, CHHOTA FONT, FULL NAAM, Contents ke sath
+    _gen_now = pd.Timestamp.now().strftime("%d-%m-%y %H:%M")
+    _ov_rows=[]
+    _ov_rows.append([f"CDR Analysis - {a_party}",""])
+    _ov_rows.append([f"Period: {period_text}  |  Generated: {_gen_now}  |  Network: {network}",""])
+    _ov_rows.append(["",""])
+    _ov_rows.append(["Summary",""])
+    _ov_rows.append(["Total Records",total]); _ov_rows.append(["Days with Activity",days]); _ov_rows.append(["Distinct B Numbers",distinct_b])
+    _ov_rows.append(["Distinct Locations",distinct_loc]); _ov_rows.append(["Distinct IMEIs",distinct_imei])
+    _ov_rows.append(["Total Talk Time (min)",int(cdr[cdr["Type"].isin(["IC","OG"])]["Duration Sec"].sum()//60) if total else 0]); _ov_rows.append(["",""])
+    _ov_rows.append(["Call Type Summary",""]); _ov_rows.append(["Call Type","Records"])
+    for _t in ["IC","OG","ISMS","OSMS","DATA"]: _ov_rows.append([_TYPE_FULL[_t],int((cdr["Type"]==_t).sum())])
+    _ov_rows.append(["",""]); _ov_rows.append(["Most Contacted Numbers (B)",""]); _ov_rows.append(["Number","Records"])
+    for _num,_cnt in cdr["B"].value_counts().head(5).items(): _ov_rows.append([_num,int(_cnt)])
+    _ov_rows.append(["",""]); _ov_rows.append(["Most Visited Locations",""]); _ov_rows.append(["Location","Records"])
+    for _loc,_cnt in cdr["Location"].value_counts().head(5).items(): _ov_rows.append([_loc,int(_cnt)])
+    _ov_rows.append(["",""]); _ov_rows.append(["Devices (IMEI)",""]); _ov_rows.append(["IMEI","Records"])
+    for _im,_cnt in cdr["IMEI"].value_counts().head(5).items(): _ov_rows.append([_im,int(_cnt)])
+    _ov_rows.append(["",""]); _ov_rows.append(["Contents (click to open)",""])
+    _ov_rows.append(["CDR Data","Every record with distance and direction, filter-ready"])
+    _ov_rows.append(["Summary","A-B wise total calls, talk time, first/last call"])
+    _ov_rows.append(["Location Summary","Location wise total calls and visits"])
+    _ov_rows.append(["IMEI Summary","IMEI wise usage, first/last use"])
+    _ov_rows.append(["FCLC","Daily first call and last call"])
+    _ov_rows.append(["FCLC Summary","Daily first/last call summary"])
+    _ov_rows.append(["FCLC Location Summary","Location as first/last call days"])
+    _ov_rows.append(["Night Stay","Night stay location with Lat/Lng"])
+    ov=pd.DataFrame(_ov_rows, columns=["Item","Value"])
+    tab_colors={"Overview":"1F4E78","CDR Data":"2E75B6","Summary":"548235","Location Summary":"BF8F00","IMEI Summary":"7030A0","FCLC":"C00000","FCLC Summary":"00B0F0","FCLC Location Summary":"FF6600","Night Stay":"FF6600"}
+    cdr = cdr.drop(columns=["_dt2"], errors="ignore")
+    buf=io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as w:
+        ov.to_excel(w, sheet_name="Overview", index=False, header=False)
+        cdr.to_excel(w, sheet_name="CDR Data", index=False)
+        summary_df.to_excel(w, sheet_name="Summary", index=False)
+        loc_df.to_excel(w, sheet_name="Location Summary", index=False)
+        imei_df.to_excel(w, sheet_name="IMEI Summary", index=False)
+        fclc_df.to_excel(w, sheet_name="FCLC", index=False)
+        fclc_summ_df.to_excel(w, sheet_name="FCLC Summary", index=False)
+        fclc_loc_df.to_excel(w, sheet_name="FCLC Location Summary", index=False)
+        night_df.to_excel(w, sheet_name="Night Stay", index=False)
+        _style_merged_excel(w, tab_colors)
+        # Contents ke links - click karne par us sheet par jayega
+        _ws_ov = w.sheets["Overview"]
+        for _r in range(1, _ws_ov.max_row + 1):
+            _v = _ws_ov.cell(row=_r, column=1).value
+            if _v in ("CDR Data","Summary","Location Summary","IMEI Summary","FCLC","FCLC Summary","FCLC Location Summary","Night Stay"):
+                _c = _ws_ov.cell(row=_r, column=1)
+                _c.hyperlink = f"#'{_v}'!A1"
+                _c.font = Font(underline="single", size=10)
+        # Har Sheet ke upar Title + Info line - PIC jaisi
+        from openpyxl.styles import PatternFill as _PF2, Font as _FT2, Alignment as _AL2
+        _gen = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+        _counts = {"Overview": len(ov), "CDR Data": total, "Summary": len(summary_df), "Location Summary": len(loc_df), "IMEI Summary": len(imei_df), "FCLC": len(fclc_df), "FCLC Summary": len(fclc_summ_df), "FCLC Location Summary": len(fclc_loc_df), "Night Stay": len(night_df)}
+        _full_titles = {"CDR Data": "CDR Data \u2013 Every Record", "Summary": "Contact Summary (B Parties)", "Location Summary": "Location Summary", "IMEI Summary": "IMEI (Device) Summary", "FCLC": "FCLC \u2013 First & Last Call of Each Day", "FCLC Summary": "FCLC Summary \u2013 Day by Day", "FCLC Location Summary": "FCLC Location Summary", "Night Stay": "Night Stay \u2013 03:00 AM to 06:00 AM"}
+        for _ws in w.sheets.values():
+            if _ws.title == "Overview":
+                _ws.freeze_panes = "A3"
+                continue
+            _mc = _ws.max_column; _mr = _ws.max_row
+            _ws.insert_rows(1, 2)
+            _ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=_mc)
+            _c1 = _ws.cell(row=1, column=1); _c1.value = _full_titles.get(_ws.title, _ws.title)
+            _hc1 = str(tab_colors.get(_ws.title, "1F4E78"))
+            _c1.fill = _PF2("solid", fgColor=_hc1); _c1.font = _FT2(color="FFFFFF", bold=True, size=16); _c1.alignment = _AL2(horizontal="left", vertical="center")
+            _ws.row_dimensions[1].height = 30
+            _ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=_mc)
+            _c2 = _ws.cell(row=2, column=1)
+            _cnt = _counts.get(_ws.title, 0)
+            _c2.value = f"A Number: {a_party}  |  Period: {period_text}  |  Generated: {_gen}  |  Total: {_cnt} records"
+            _c2.fill = _PF2("solid", fgColor=_light_tint(_hc1, 0.85)); _c2.font = _FT2(color=_hc1, bold=True, size=11); _c2.alignment = _AL2(horizontal="left", vertical="center")
+            _ws.row_dimensions[2].height = 20
+            for _tab in list(_ws.tables.values()):
+                try:
+                    _old_ref = _tab.ref
+                    _last_col = _old_ref.split(":")[1] if ":" in _old_ref else _old_ref
+                    _last_col = "".join([ch for ch in _last_col if ch.isalpha()])
+                    _tab.ref = f"A3:{_last_col}{_mr+2}"
+                    if _tab.autoFilter is not None:
+                        _tab.autoFilter.ref = _tab.ref
+                except Exception:
+                    pass
+            _ws.freeze_panes = "A4"
+    return buf.getvalue(), {"Overview":ov,"CDR Data":cdr,"Summary":summary_df,"Location Summary":loc_df,"IMEI Summary":imei_df,"FCLC":fclc_df,"FCLC Summary":fclc_summ_df,"FCLC Location Summary":fclc_loc_df,"Night Stay":night_df}
+
+# --- CDR Tabs 0-3 - Naya Analyser - Purane Parsers se ---
+if st.session_state.mode == "CDR" and selected_tab in (0,1,2,3):
+    _cdr_map = {0:("UFONE","CDR UFONE"), 1:("JAZZ","CDR JAZZ"), 2:("TELENOR","CDR TELENOR"), 3:("ZONG","CDR ZONG")}
+    _net, _label = _cdr_map[selected_tab]
+    st.subheader(f"📞 {_label} - CDR Analyser (Single CDR)")
+    st.caption("This tab uses the existing parse_*_df() logic - only Overview + Table + Colour added.")
+    _f = st.file_uploader(f"Select {_net} CDR File", type=["csv","xlsx","xls","txt"], key=f"new_cdr_{_net}")
+    if _f is not None:
+        _prog = st.progress(0)
+        st.caption("⏳ Analysis in progress...")
+        try:
+            _raw = _f.read()
+            _prog.progress(15)
+            _df = None
+            if _net=="UFONE":
+                _df = pd.read_excel(io.BytesIO(_raw), dtype=str) if _f.name.lower().endswith((".xlsx",".xls")) else pd.read_csv(io.BytesIO(_raw), dtype=str)
+                _df = parse_ufone_df(_df)
+            elif _net=="JAZZ":
+                _df = pd.read_excel(io.BytesIO(_raw), dtype=str) if _f.name.lower().endswith((".xlsx",".xls")) else pd.read_csv(io.BytesIO(_raw), dtype=str)
+                _df = parse_jazz_df(_df)
+            elif _net=="TELENOR":
+                _df = pd.read_excel(io.BytesIO(_raw), dtype=str) if _f.name.lower().endswith((".xlsx",".xls")) else pd.read_csv(io.BytesIO(_raw), dtype=str)
+                _df = parse_telenor_df(_df)
+            elif _net=="ZONG":
+                # Zong - Header 6th line bhi ho sakta hai - STRT_TM+MSISDN wali line dhoondo
+                if _f.name.lower().endswith((".xlsx",".xls")):
+                    _tmp = pd.read_excel(io.BytesIO(_raw), dtype=str, header=None)
+                else:
+                    _tmp = pd.read_csv(io.BytesIO(_raw), dtype=str, header=None)
+                _h = 0
+                for _i in range(min(20, len(_tmp))):
+                    _row = " ".join([str(x).upper() for x in _tmp.iloc[_i].values])
+                    if "STRT_TM" in _row and "MSISDN" in _row:
+                        _h = _i; break
+                _df = pd.read_excel(io.BytesIO(_raw), dtype=str, header=_h) if _f.name.lower().endswith((".xlsx",".xls")) else pd.read_csv(io.BytesIO(_raw), dtype=str, header=_h)
+                _df.columns = [str(c).strip() for c in _df.columns]
+                _df = parse_zong_df(_df)
+            else:
+                _df = pd.read_excel(io.BytesIO(_raw), dtype=str) if _f.name.lower().endswith((".xlsx",".xls")) else pd.read_csv(io.BytesIO(_raw), dtype=str)
+                _df = parse_zong_df(_df)
+            if _df is not None and len(_df)>0:
+                _a = str(_df["A Party"].iloc[0]) if "A Party" in _df.columns else "Unknown"
+                _dtcol = pd.to_datetime(_df["_dt"], errors="coerce") if "_dt" in _df.columns else pd.to_datetime(_df["Date"], errors="coerce", dayfirst=True)
+                _period = f"{_dtcol.min().strftime('%d-%m-%y')} to {_dtcol.max().strftime('%d-%m-%y')}" if _dtcol.notna().any() else ""
+                _prog.progress(55)
+                _bytes, _sheets = _build_new_cdr_excel(_df, _a, _net, _period)
+                _prog.progress(85)
+                st.success(f"Done - {_net} - Total: {len(_df)} records - A Party: {_a}")
+                st.download_button("📥 Download Excel - 9 Sheets (Overview First)", data=_bytes, file_name=f"CDR_{_net}_{_a}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                _prog.progress(100)
+                st.caption("💾 The file will be saved in your browser's Download folder. If it goes to C:, set your browser's download location to Downloads (Chrome: Settings → Downloads → Location).")
+                _t = st.tabs(["Overview","CDR Data","Summary","Location Summary","IMEI Summary","FCLC","FCLC Summary","FCLC Location Summary","Night Stay"])
+                for _i, _name in enumerate(["Overview","CDR Data","Summary","Location Summary","IMEI Summary","FCLC","FCLC Summary","FCLC Location Summary","Night Stay"]):
+                    with _t[_i]:
+                        st.dataframe(_sheets[_name], use_container_width=True)
+            else:
+                st.error("No data found in the file - please check the file again")
+        except Exception as _e:
+            st.error(f"File could not be opened: {_e}")
+
+
+# ===== TAB 10 - ALL CDR - MASTER FILE - FINAL - THEEK WALA =====
+
+# Sheet 1 - Master File | Sheet 2 - Common A Party | Sheet 3 - Common B Party | Sheet 4 - Common IMEI | Sheet 5 - Common Location
+# 12 Columns - Call Type | A Party | B Party | Date | Time | Duration | IMEI | LAC | CID | Location | LAT | LNG
+# No NETWORK Column, Sirf CDR Code, BTS Wala Kuch Nahi
+
+if selected_tab == 4 and st.session_state.mode == "CDR":
+    st.subheader("📞 ALL CDR - Master File - 5 Sheets")
+    st.info("Ufone + Jazz + Telenor + Zong CDR Master File - 5 Sheets in One.")
+
+    all_cdr_files = st.file_uploader("Upload All CDR Files - xlsx / xls / csv", type=["xlsx", "xls", "csv"], accept_multiple_files=True, key="all_cdr_master")
+
+    import re as _re
+
+    # --- A Party / B Party se 92 / 0 utarne wala purana formula ---
+    def _clean_num(x):
+        s = str(x).strip() if x is not None else ""
+        if s.lower() in ["", "nan", "none"]:
+            return ""
+        if len(s) == 15 and s.isdigit():
+            return s
+        if len(s) == 14 and s.isdigit():
+            return s    
+        if any(c.isalpha() for c in s):
+            return s
+        if s.startswith("0092"):
+            s = s[4:]
+        elif s.startswith("+92"):
+            s = s[3:]
+        elif s.startswith("92") and len(s) > 10:
+            s = s[2:]
+        elif s.startswith("0") and len(s) > 10:
+            s = s[1:]
+        if s.startswith("640") and len(s) >= 13:
+            s = s[3:13]
+        elif s.startswith("380") and len(s) >= 13:
+            s = s[3:13]
+        if s.startswith("2") and len(s) == 11:
+            s = s[1:]
+        if len(s) > 10:
+            mm = _re.search(r"3\d{9}", s)
+            if mm:
+                s = mm.group(0)
+            elif len(s) > 11:
+                mm2 = _re.search(r"03\d{9}", s)
+                if mm2:
+                    s = mm2.group(0)
+                else:
+                    s = s[-11:]
+        return s
+
+    def _make_call_type(raw_type, direction=""):
+        t = str(raw_type).strip().lower()
+        d = str(direction).strip().lower()
+        if "data" in t or "gprs" in t or "data" in d: return "Data"
+        if "sms" in t:
+            if "incoming" in t or "incomming" in t or d in ["incoming", "incomming"]:
+                return "In SMS"
+            if "outgoing" in t or "outcomming" in t or "out" in t or "out" in d:
+                return "Out SMS"
+            return "In SMS"
+        if "call" in t or "voice" in t:
+            if "incoming" in t or "incomming" in t or d in ["incoming", "incomming"]:
+                return "In Call"
+            if "outgoing" in t or "outcomming" in t or "out" in t or "out" in d or d in ["outgoing", "outcomming"]:
+                return "Out Call"
+            return "In Call"
+        if t in ["incoming", "incomming", "in"]:
+            return "In Call"
+        if t in ["outgoing", "outcomming", "out"]:
+            return "Out Call"
+        if d in ["outgoing", "outcomming", "1"]:
+            return "Out Call"
+        if d in ["incoming", "incomming", "2"]:
+            return "In Call"
+        if d in ["internet", "0", "gprs"]:
+            return "Data"
+        return "In Call"
+
+    def _read_cdr_file(f):
+        lname = f.name.lower()
+        f.seek(0)
+        if lname.endswith(".csv"):
+            try:
+                df_raw = pd.read_csv(f, dtype=str, header=None, encoding="utf-8")
+            except:
+                f.seek(0)
+                df_raw = pd.read_csv(f, dtype=str, header=None, encoding="latin1")
+        elif lname.endswith(".txt"):
+            try:
+                f.seek(0)
+                df_raw = pd.read_csv(f, dtype=str, header=None, encoding="utf-16", sep="\t")
+            except:
+                f.seek(0)
+                df_raw = pd.read_csv(f, dtype=str, header=None, encoding="utf-8", sep="\t", errors="ignore")       
+        else:
+            try:
+                df_raw = pd.read_excel(f, dtype=str, header=None, sheet_name=0)
+            except:
+                f.seek(0)
+                df_raw = pd.read_excel(f, dtype=str, header=None)
+        h_row = 0
+        for i in range(min(20, len(df_raw))):
+            row = " ".join([str(x).lower() for x in df_raw.iloc[i].values])
+            hits = sum([1 for kw in ["call_type", "calltype", "msisdn", "strt_tm", "bnumber", "aparty", "bparty", "a number", "call_org_num"] if kw in row])
+            if hits >= 2:
+                h_row = i
+                break
+        df = df_raw.iloc[h_row:].copy()
+        df.columns = [str(x).strip() for x in df.iloc[0].values]
+        df = df[1:].reset_index(drop=True)
+        df = df.dropna(how="all")
+        return df
+
+    def _detect_cdr_network(df, filename):
+        name = filename.lower()
+        if "_ufone" in name or "ufone" in name:
+            return "UFONE"
+        if "_zong" in name or "zong" in name:
+            return "ZONG"
+        if "_jazz" in name or "jazz" in name or "mobilink" in name:
+            return "JAZZ"
+        if "_telenor" in name or "telenor" in name:
+            return "TELENOR"
+        cols = [str(c).strip().lower() for c in df.columns]
+        colset = set(cols)
+        if "strt_tm" in colset and "bnumber" in colset:
+            return "ZONG"
+        if "aparty" in colset and "sitelocation" in colset:
+            return "JAZZ"
+        if "a number" in colset and "cell sector" in colset:
+            return "UFONE"
+        if "msisdn" in colset and "start time" in colset:
+            return "UFONE"    
+        if "call_dialed_num" in colset and "call_start_dt_tm" in colset:
+            return "TELENOR"
+        if "sitelocation" in colset or "longitude and latitude" in colset:
+            return "JAZZ"
+        if "call_type" in colset and "msisdn" in colset:
+            return "ZONG"
+        if "call_org_num" in colset:
+            return "TELENOR"
+        return "UNKNOWN"
+
+    # ---------- ZONG CDR ----------
+    def _parse_zong_cdr(df):
+        dt = pd.to_datetime(df["STRT_TM"], format="%m/%d/%Y %H:%M:%S", errors="coerce")
+        dt = dt.fillna(pd.to_datetime(df["STRT_TM"], errors="coerce", dayfirst=True))
+        out = pd.DataFrame()
+        out["Call Type"] = df["CALL_TYPE"].apply(lambda x: _make_call_type(x))
+        out["A Party"] = df["MSISDN"].apply(_clean_num)
+        out["B Party"] = df["BNUMBER"].apply(_clean_num)
+        out["Date"] = dt.dt.strftime("%d-%m-%y")
+        out["Time"] = dt.dt.strftime("%H:%M:%S")
+        mins = pd.to_numeric(df["MINS"], errors="coerce").fillna(0)
+        secs = pd.to_numeric(df["SECS"], errors="coerce").fillna(0)
+        out["Duration"] = (mins * 60 + secs).astype(int)
+        out["IMEI"] = df["IMEI"].apply(_clean_num) if "IMEI" in df.columns else ""
+        out["LAC"] = df["LAC_ID"].apply(_clean_num) if "LAC_ID" in df.columns else ""
+        out["CID"] = df["CELL_ID"].apply(_clean_num) if "CELL_ID" in df.columns else ""
+        out["Location"] = df["SITE_ADDRESS"].apply(_clean_num) if "SITE_ADDRESS" in df.columns else ""
+        out["LAT"] = df["LAT"].apply(_clean_num) if "LAT" in df.columns else ""
+        out["LNG"] = df["LNG"].apply(_clean_num) if "LNG" in df.columns else ""
+        return out
+    
+    #--------def_jazz_hex------
+    def _jazz_hex_all_cdr(v):
+        s = str(v).strip().upper()
+        if not s or s == "NAN":
+            return "", ""
+        lac_hex = s[:4][::-1]
+        cell_hex = s[4:8][::-1]
+        try:
+            lac = int(lac_hex, 16)
+        except:
+            lac = ""
+        try:
+            cellid = int(cell_hex, 16)
+        except:
+            cellid = ""
+        return lac, cellid
+    # ---------- JAZZ CDR ----------
+    def _jazz_call_type(v):
+        s = str(v).strip().upper()
+        if "SMS" in s:
+            if "OUT" in s:
+                return "Out SMS"
+            if "IN" in s:
+                return "In SMS"
+            return "SMS"
+        if "OUT" in s:
+            return "Out Call"
+        if "IN" in s:
+            return "In Call"
+        return s.title()
+    def _parse_jazz_cdr(df):
+        dt = pd.to_datetime(df["Datetime"], errors="coerce")
+        out = pd.DataFrame()
+        out["Call Type"] = df["CallType"].apply(lambda x: _make_call_type(x))
+        out["A Party"] = df["Aparty"].apply(_clean_num)
+        out["B Party"] = df["BParty"].apply(_clean_num)
+        out["Date"] = dt.dt.strftime("%d-%m-%y")
+        out["Time"] = dt.dt.strftime("%H:%M:%S")
+        out["Duration"] = pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int)
+        out["IMEI"] = df["Imei"].apply(_clean_num) if "Imei" in df.columns else ""
+        _lac_cid = [_jazz_hex_all_cdr(v) for v in df["cellid"]] if "cellid" in df.columns else [("", "")] * len(df)
+        out["LAC"] = [x[0] for x in _lac_cid]
+        out["CID"] = [x[1] for x in _lac_cid]
+        locs, lats, lngs = [], [], []
+        for v in df["SiteLocation"].astype(str):
+            parts = [p.strip() for p in v.split("|")]
+            if len(parts) >= 3:
+                locs.append(parts[0])
+                lats.append(parts[1])
+                lngs.append(parts[2])
+            elif len(parts) == 2:
+                locs.append(parts[0])
+                lats.append(parts[1])
+                lngs.append("")
+            else:
+                locs.append(v.strip())
+                lats.append("")
+                lngs.append("")
+        out["Location"] = locs
+        out["LAT"] = lats
+        out["LNG"] = lngs
+        return out
+    def _ufone_call_type(t, d):
+        t = str(t).strip().upper()
+        d = str(d).strip().upper()
+        suf = "out" if "OUT" in d else "in" if "IN" in d else ""
+        if "DATA" in t or "INTERNET" in t or "GPRS" in t:
+            return ("Data " + suf).strip()
+        if "SMS" in t:
+            return ("SMS " + suf).strip()
+        if "VOICE" in t or "CALL" in t or "MOC" in t or "MTC" in t:
+            return ("Call " + suf).strip()
+        return (t.title() + " " + suf).strip()
+    def _ufone_split_cellid(v):
+        s = str(v).strip()
+        if not s or s == "NAN":
+            return "", ""
+        s = s.split(".")[0]
+        n = len(s)
+        half = n // 2
+        return s[:half], s[half:]
+    # ---------- UFONE CDR ----------
+    def _parse_ufone_cdr(df):
+        _dt_col = next((c for c in ["Start Time", "StartTime", "Date Time", "Datetime", "Call Time", "Date"] if c in df.columns), None)
+        dt = pd.to_datetime(df[_dt_col], errors="coerce", dayfirst=True, format="mixed") if _dt_col is not None else pd.Series(pd.NaT, index=df.index)
+        out = pd.DataFrame()
+        type_col = next((c for c in df.columns if "TYPE" in str(c).upper()), df.columns[3])
+        dir_col = next((c for c in df.columns if "INBOUND" in str(c).upper() or "OUTBOUND" in str(c).upper() or "DIRECTION" in str(c).upper()), df.columns[12])
+        out["Call Type"] = [_make_call_type(str(t).lower(), str(d).lower()) for t, d in zip(df[type_col].astype(str), df[dir_col].astype(str))]
+        out["A Party"] = df["A Number"].apply(_clean_num)
+        out["B Party"] = df["B Number"].apply(_clean_num)
+        out["Date"] = dt.dt.strftime("%d-%m-%y")
+        out["Time"] = dt.dt.strftime("%H:%M:%S")
+        out["Duration"] = pd.to_numeric(df["Duration"], errors="coerce").fillna(0).astype(int)
+        out["IMEI"] = df["IMEI"].apply(_clean_num) if "IMEI" in df.columns else ""
+        _lac_cid = [_ufone_split_cellid(v) for v in df["Cell Id"]] if "Cell Id" in df.columns else [("", "")] * len(df)
+        out["LAC"] = [x[0] for x in _lac_cid]
+        out["CID"] = [x[1] for x in _lac_cid]
+        out["Location"] = df["Location"] if "Location" in df.columns else ""
+        out["LAT"] = df["Latitude"].apply(_clean_num) if "Latitude" in df.columns else ""
+        out["LNG"] = df["Longitude"].apply(_clean_num) if "Longitude" in df.columns else ""
+        return out
+
+    # ---------- TELENOR CDR ----------
+    def _parse_telenor_cdr(df):
+        dt = pd.to_datetime(df["CALL_START_DT_TM"].astype(str).str.strip(), errors="coerce", dayfirst=True, format="mixed")
+        out = pd.DataFrame()
+        ctypes = []
+        for ind, ct in zip(df["INBOUND_OUTBOUND_IND"].astype(str), df["CALL_TYPE"].astype(str) if "CALL_TYPE" in df.columns else ["CALL"]*len(df)):
+            ctypes.append(_make_call_type(ct, ind))
+        out["Call Type"] = ctypes
+        out["A Party"] = df["MSISDN"].apply(_clean_num)
+        b_list = []
+        for d, o in zip(df["CALL_DIALED_NUM"].astype(str) if "CALL_DIALED_NUM" in df.columns else [""]*len(df), df["call_org_num"].astype(str) if "call_org_num" in df.columns else [""]*len(df)):
+            b_list.append(_clean_num(d) if _clean_num(d) != "" else _clean_num(o))
+        out["B Party"] = b_list
+        out["Date"] = dt.dt.strftime("%d-%m-%y")
+        out["Time"] = dt.dt.strftime("%H:%M:%S")
+        out["Duration"] = pd.to_numeric(df["Call_Network_Volume"], errors="coerce").fillna(0).astype(int)
+        out["IMEI"] = df["IMEI"].apply(_clean_num) if "IMEI" in df.columns else ""
+        out["LAC"] = df["Lac_Id"].apply(_clean_num) if "Lac_Id" in df.columns else ""
+        out["CID"] = df["Site_Id"].apply(_clean_num) if "Site_Id" in df.columns else ""
+        out["Location"] = df["location"].apply(_clean_num) if "location" in df.columns else ""
+        out["LAT"] = df["lat"].apply(_clean_num) if "lat" in df.columns else ""
+        out["LNG"] = df["longitude"].apply(_clean_num) if "longitude" in df.columns else ""
+        return out
+
+    if all_cdr_files:
+        all_final = []
+        _prog_all = st.progress(0)
+        st.caption("⏳ Analysis in progress...")
+        for _fi, f in enumerate(all_cdr_files):
+            try:
+                df_raw = _read_cdr_file(f)
+                net = _detect_cdr_network(df_raw, f.name)
+                if net == "ZONG":
+                    clean = _parse_zong_cdr(df_raw)
+                elif net == "JAZZ":
+                    clean = _parse_jazz_cdr(df_raw)
+                elif net == "UFONE":
+                    clean = _parse_ufone_cdr(df_raw)
+                elif net == "TELENOR":
+                    clean = _parse_telenor_cdr(df_raw)
+                else:
+                    st.warning(f"{f.name} - Network not recognized, skipped")
+                    continue
+                clean = clean[["Call Type", "A Party", "B Party", "Date", "Time", "Duration", "IMEI", "LAC", "CID", "Location", "LAT", "LNG"]]
+                # Common ke liye andar hi andar file ka naam - Master Sheet me nahi jayega
+                clean["_File"] = f.name
+                clean["_Net"] = net
+                all_final.append(clean)
+                # Start-End Date nikalna
+                try:
+                    _clean_date = clean["Date"].astype(str).str.strip().str.replace(r'[./]', '-', regex=True)
+                    if str(net).upper() in ["ZONG", "JAZZ"]:
+                        _dates = pd.to_datetime(_clean_date, errors="coerce", format="%m-%d-%y").dropna()
+                    else:
+                        _dates = pd.to_datetime(_clean_date, errors="coerce", format="%d-%m-%y").dropna()
+                    _s = _dates.min().strftime("%m-%d-%Y") if len(_dates) else "?"
+                    _e = _dates.max().strftime("%m-%d-%Y") if len(_dates) else "?"
+                except:
+                    _s = _e = "?"
+                st.success(f"✅ {f.name} -> {net} - {len(clean)} rows | {_s} to {_e}")
+                _prog_all.progress(int(((_fi+1)/len(all_cdr_files))*90))
+            except Exception as e:
+                st.error(f"❌ Problem in {f.name}: {e}")
+
+        _prog_all.progress(95)
+        if all_final:
+            full = pd.concat(all_final, ignore_index=True)
+            full = full[full["A Party"].astype(str).str.strip() != ""]
+            master = full.drop(columns=["_File", "_Net"])
+
+            st.success(f"🎯 Master File Ready: {len(master)} rows - 5 Sheets")
+            # --- Operator Summary Table ---
+            _net_counts = full.drop_duplicates(subset=["_File"])["_Net"].value_counts()
+            _zong = int(_net_counts.get("ZONG", 0))
+            _ufone = int(_net_counts.get("UFONE", 0))
+            _telenor = int(_net_counts.get("TELENOR", 0))
+            _jazz = int(_net_counts.get("JAZZ", 0))
+            _total = _zong + _ufone + _telenor + _jazz
+            st.html(f"""
+    <style>
+            .op-table {{ width:100%; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }}
+            .op-table th {{ background:linear-gradient(90deg,#0f2027,#203a43,#2c5364); color:white; padding:14px; text-align:center; font-size:18px; }}
+            .op-table td {{ padding:13px 14px; font-size:16px; font-weight:600; border-bottom:1px solid #eee; }}
+            .op-table tr:last-child td {{ border-bottom:none; }}
+            .badge {{ padding:6px 14px; border-radius:20px; color:white; font-size:14px; }}
+    </style>
+            <table class="op-table">
+              <tr><th>Network</th><th style="text-align:center;">Total CDRs</th></tr>
+              <tr><td>🟢 <span class="badge" style="background:#00a651;">ZONG</span> &nbsp; Zong Total CDRs</td><td style="text-align:center;">{_zong:,}</td></tr>
+              <tr style="background:#f8f9fa;"><td>🟠 <span class="badge" style="background:#ff6600;">UFONE</span> &nbsp; Ufone Total CDRs</td><td style="text-align:center;">{_ufone:,}</td></tr>
+              <tr><td>🔵 <span class="badge" style="background:#0070d1;">TELENOR</span> &nbsp; Telenor Total CDRs</td><td style="text-align:center;">{_telenor:,}</td></tr>
+              <tr style="background:#f8f9fa;"><td>🔴 <span class="badge" style="background:#e30613;">JAZZ</span> &nbsp; Jazz Total CDRs</td><td style="text-align:center;">{_jazz:,}</td></tr>
+              <tr style="background:#eef2f7;"><td><b>⭐ TOTAL</b></td><td style="text-align:center;"><b>{_total:,}</b></td></tr>
+    </table>
+    """)
+
+            # ---------- Sheet 2 - Common A Party ----------
+            g_a = full.groupby("A Party").agg(
+                Total_Calls=("A Party", "count"),
+                Distinct_Files=("_File", "nunique"),
+                Distinct_B_Party=("B Party", "nunique"),
+                Files=("_File", lambda x: ", ".join(sorted(set(x.astype(str)))[:5])),
+                Networks=("_Net", lambda x: ", ".join(sorted(set(x.astype(str))))),
+                First_Date=("Date", "min"),
+                Last_Date=("Date", "max"),
+                Total_Duration=("Duration", "sum")
+            ).reset_index()
+            all_b_set = set(full["B Party"].dropna().astype(str).str.strip())
+            common_a = g_a[g_a["A Party"].astype(str).str.strip().isin(all_b_set)].sort_values("Total_Calls", ascending=False)
+            # Interlink - A_As_B_Party 
+            common_a["Common A Party (intralink)"] = common_a["A Party"].apply(lambda a_num: ", ".join(sorted(set(full[full["A Party"].astype(str).str.replace(" ", "").str[-10:] == str(a_num).replace(" ", "")[-10:]]["B Party"].astype(str).str.replace(" ", "").str[-10:]) & set(full["A Party"].astype(str).str.replace(" ", "").str[-10:]) - {str(a_num).replace(" ", "")[-10:]})))
+            df_b = full[full["B Party"].astype(str).str.strip() != ""]; g_b = df_b.groupby("B Party").agg(Total_Calls=("B Party", "count"), Distinct_A_Party=("A Party", "nunique"), Distinct_Files=("_File", "nunique"), A_Party_List=("A Party", lambda x: ", ".join(sorted(set(x.astype(str)))[:6])), Files=("_File", lambda x: ", ".join(sorted(set(x.astype(str)))[:5])), Networks=("_Net", lambda x: ", ".join(sorted(set(x.astype(str))))), First_Date=("Date", "min"), Last_Date=("Date", "max"), Total_Duration=("Duration", "sum")).reset_index(); common_b = g_b[(g_b["Distinct_A_Party"] >= 2) | (g_b["Distinct_Files"] >= 2)].sort_values("Total_Calls", ascending=False)
+            # ---------- Sheet 4 - Common IMEI ----------
+            df_i = full[full["IMEI"].astype(str).str.strip() != ""]
+            g_i = df_i.groupby("IMEI").agg(
+                Total_Calls=("IMEI", "count"),
+                Total_Distinct_A_Parties=("A Party", "nunique"),
+                Total_A_Parties=("_File", "nunique"),
+                A_Party_List=("A Party", lambda x: ", ".join(sorted(set(x.astype(str)))[:6])),
+                Files=("_File", lambda x: ", ".join(sorted(set(x.astype(str)))[:5])),
+                Networks=("_Net", lambda x: ", ".join(sorted(set(x.astype(str))))),
+                First_Date=("Date", "min"),
+                Last_Date=("Date", "max")
+            ).reset_index()
+            common_i = g_i[g_i["Total_Distinct_A_Parties"] >= 2].sort_values("Total_Calls", ascending=False)
+
+            # ---------- Sheet 5 - Common Location - Same LAT+LNG + Same Date ----------
+            df_l = full[(full["LAT"].astype(str).str.strip() != "") & (full["LNG"].astype(str).str.strip() != "")].copy()
+            df_l["LAT_R"] = pd.to_numeric(df_l["LAT"], errors="coerce").round(4)
+            df_l["LNG_R"] = pd.to_numeric(df_l["LNG"], errors="coerce").round(4)
+            df_l = df_l.dropna(subset=["LAT_R", "LNG_R"])
+            g_l = df_l.groupby(["LAT_R", "LNG_R", "Date"]).agg(
+                Total_Calls=("LAT_R", "count"),
+                Distinct_A_Party=("A Party", "nunique"),
+                A_Party_List=("A Party", lambda x: ", ".join(sorted(set(x.astype(str)))[:6])),
+                Location=("Location", "first"),
+                LAT=("LAT", "first"),
+                LNG=("LNG", "first"),
+                First_Time=("Time", "min"),
+                Last_Time=("Time", "max")
+            ).reset_index()
+            common_l = g_l[g_l["Distinct_A_Party"] >= 2].sort_values("Total_Calls", ascending=False)
+            common_l = common_l[["Date", "Location", "LAT", "LNG", "Distinct_A_Party", "A_Party_List", "Total_Calls", "First_Time", "Last_Time"]]
+
+            # Screen pe 5ro ka chhota hisaab dikhao
+            st.write(f"**Sheet 1 - Master File:** {len(master)} rows")
+            st.write(f"**Sheet 2 - Common A Party:** {len(common_a)}")
+            st.write(f"**Sheet 3 - Common B Party:** {len(common_b)}")
+            st.write(f"**Sheet 4 - Common IMEI:** {len(common_i)}")
+            st.write(f"**Sheet 5 - Common Location:** {len(common_l)} - Same Jagah + Same Date pe 2+ bande")
+            st.dataframe(master.head(10), use_container_width=True)
+            st.dataframe(common_l.head(10), use_container_width=True)
+
+            # ---------- Overview - Single CDR jaisa - Multi CDR ke hisaab se ----------
+            def _all_map_type(v):
+                s=str(v).strip().lower()
+                if "in sms" in s: return "ISMS"
+                if "out sms" in s: return "OSMS"
+                if "in call" in s: return "IC"
+                if "out call" in s: return "OG"
+                if "gprs" in s or "data" in s: return "DATA"
+                return str(v).strip()
+            _all_type = full["Call Type"].apply(_all_map_type)
+            _all_dt = pd.to_datetime(full["Date"], format="%d-%m-%y", errors="coerce")
+            _all_period = f"{_all_dt.min().strftime('%d-%m-%y')} to {_all_dt.max().strftime('%d-%m-%y')}" if _all_dt.notna().any() else ""
+            _all_gen = pd.Timestamp.now().strftime("%d-%m-%y %H:%M")
+            _all_ov_rows=[]
+            _all_ov_rows.append([f"CDR Analysis - ALL CDR ({int(full['A Party'].nunique())} Numbers)",""])
+            _all_ov_rows.append([f"Period: {_all_period}  |  Generated: {_all_gen}  |  Total CDRs: {int(full['_File'].nunique())}",""])
+            _all_ov_rows.append(["",""])
+            _all_ov_rows.append(["Summary",""])
+            _all_ov_rows.append(["Total CDRs (Files)", int(full["_File"].nunique())])
+            _all_ov_rows.append(["Total Records", int(len(full))])
+            _all_ov_rows.append(["Distinct A Parties", int(full["A Party"].nunique())])
+            _all_ov_rows.append(["Distinct B Numbers", int(full["B Party"].nunique())])
+            _all_ov_rows.append(["Distinct Locations", int(full["Location"].nunique())])
+            _all_imei_nz = full[full["IMEI"].astype(str).str.strip() != ""]
+            _all_ov_rows.append(["Distinct IMEIs", int(_all_imei_nz["IMEI"].nunique()) if len(_all_imei_nz) else 0])
+            _all_ov_rows.append(["Total Talk Time (min)", int(pd.to_numeric(full["Duration"], errors="coerce").fillna(0).where(_all_type.isin(["IC","OG"]), 0).sum()//60)])
+            _all_ov_rows.append(["Period", _all_period])
+            _all_ov_rows.append(["",""])
+            _all_ov_rows.append(["CDRs by Network",""]); _all_ov_rows.append(["Network","Records"])
+            for _nn in ["ZONG","UFONE","TELENOR","JAZZ"]:
+                _sub = full[full["_Net"]==_nn]
+                _all_ov_rows.append([_nn, int(len(_sub))])
+            _all_ov_rows.append(["",""])
+            _all_ov_rows.append(["Call Type Summary",""]); _all_ov_rows.append(["Call Type","Records"])
+            for _t in ["IC","OG","ISMS","OSMS","DATA"]: _all_ov_rows.append([_TYPE_FULL[_t],int((_all_type==_t).sum())])
+            _all_ov_rows.append(["",""]); _all_ov_rows.append(["Most Contacted Numbers (B)",""]); _all_ov_rows.append(["Number","Records"])
+            for _num,_cnt in full["B Party"].value_counts().head(5).items(): _all_ov_rows.append([_num,int(_cnt)])
+            _all_ov_rows.append(["",""]); _all_ov_rows.append(["Most Visited Locations",""]); _all_ov_rows.append(["Location","Records"])
+            for _loc,_cnt in full["Location"].value_counts().head(5).items(): _all_ov_rows.append([_loc,int(_cnt)])
+            _all_ov_rows.append(["",""]); _all_ov_rows.append(["Devices (IMEI)",""]); _all_ov_rows.append(["IMEI","Records"])
+            for _im,_cnt in _all_imei_nz["IMEI"].value_counts().head(5).items(): _all_ov_rows.append([_im,int(_cnt)])
+            _all_ov_rows.append(["",""]); _all_ov_rows.append(["Contents (click to open)",""])
+            _all_ov_rows.append(["Master File","All CDRs merged - every record"])
+            _all_ov_rows.append(["Common A Party","A Parties jo doosri CDR me B Party bhi hain"])
+            _all_ov_rows.append(["Common B Party","B Parties jo 2+ A Parties / files me hain"])
+            _all_ov_rows.append(["Common IMEI","IMEI jo 2+ A Parties me hai"])
+            _all_ov_rows.append(["Common Location","Same Lat/Lng + Same Date pe 2+ bande"])
+            _all_ov = pd.DataFrame(_all_ov_rows, columns=["Item","Value"])
+            st.subheader("📋 ALL CDR - Overview (same as Single CDR)")
+            st.dataframe(_all_ov, use_container_width=True)
+
+            # ---------- Download - 6 Sheets (Overview Pehle) ----------
+            output = io.BytesIO()
+            with pd.ExcelWriter(output, engine="openpyxl") as writer:
+                _all_ov.to_excel(writer, index=False, sheet_name="Overview", header=False)
+                master.to_excel(writer, index=False, sheet_name="Master File")
+                common_a.to_excel(writer, index=False, sheet_name="Common A Party")
+                common_b.to_excel(writer, index=False, sheet_name="Common B Party")
+                common_i.to_excel(writer, index=False, sheet_name="Common IMEI")
+                common_l.to_excel(writer, index=False, sheet_name="Common Location")
+                _all_tab_colors={"Overview":"1F4E78","Master File":"2E75B6","Common A Party":"548235","Common B Party":"BF8F00","Common IMEI":"7030A0","Common Location":"C00000"}
+                _style_merged_excel(writer, _all_tab_colors)
+                from openpyxl.styles import PatternFill as _PF3, Font as _FT3, Alignment as _AL3
+                _gen3 = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M")
+                _counts3 = {"Overview": len(_all_ov), "Master File": len(master), "Common A Party": len(common_a), "Common B Party": len(common_b), "Common IMEI": len(common_i), "Common Location": len(common_l)}
+                # Contents ke links - click karne par us sheet par jayega
+                _ws_ov3 = writer.sheets["Overview"]
+                for _r3 in range(1, _ws_ov3.max_row + 1):
+                    _v3 = _ws_ov3.cell(row=_r3, column=1).value
+                    if _v3 in ("Master File","Common A Party","Common B Party","Common IMEI","Common Location"):
+                        _c3 = _ws_ov3.cell(row=_r3, column=1)
+                        _c3.hyperlink = f"#'{_v3}'!A1"
+                        _c3.font = Font(underline="single", size=10)
+                _full_titles3 = {"Master File": "Master File \u2013 All CDRs Merged", "Common A Party": "Common A Party \u2013 In Every CDR", "Common B Party": "Common B Party \u2013 In Every CDR", "Common IMEI": "Common IMEI \u2013 In Every CDR", "Common Location": "Common Location \u2013 In Every CDR"}
+                for _ws in writer.sheets.values():
+                    if _ws.title == "Overview":
+                        _ws.freeze_panes = "A3"
+                        continue
+                    _mc3 = _ws.max_column; _mr3 = _ws.max_row
+                    _ws.insert_rows(1, 2)
+                    _ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=_mc3)
+                    _c13 = _ws.cell(row=1, column=1); _c13.value = _full_titles3.get(_ws.title, _ws.title)
+                    _hc3 = str(_all_tab_colors.get(_ws.title, "1F4E78"))
+                    _c13.fill = _PF3("solid", fgColor=_hc3); _c13.font = _FT3(color="FFFFFF", bold=True, size=16); _c13.alignment = _AL3(horizontal="left", vertical="center")
+                    _ws.row_dimensions[1].height = 30
+                    _ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=_mc3)
+                    _c23 = _ws.cell(row=2, column=1)
+                    _cnt3 = _counts3.get(_ws.title, 0)
+                    _c23.value = f"A Number: ALL CDR - Multiple A Parties  |  Period: {_all_period}  |  Generated: {_gen3}  |  Total: {_cnt3} records"
+                    _c23.fill = _PF3("solid", fgColor=_light_tint(_hc3, 0.85)); _c23.font = _FT3(color=_hc3, bold=True, size=11); _c23.alignment = _AL3(horizontal="left", vertical="center")
+                    _ws.row_dimensions[2].height = 20
+                    for _tab3 in list(_ws.tables.values()):
+                        try:
+                            _old_ref3 = _tab3.ref
+                            _last_col3 = _old_ref3.split(":")[1] if ":" in _old_ref3 else _old_ref3
+                            _last_col3 = "".join([ch for ch in _last_col3 if ch.isalpha()])
+                            _tab3.ref = f"A3:{_last_col3}{_mr3+2}"
+                            if _tab3.autoFilter is not None:
+                                _tab3.autoFilter.ref = _tab3.ref
+                        except Exception:
+                            pass
+                    _ws.freeze_panes = "A4"
+            st.download_button("📥 Download Master File - 6 Sheets (Overview First)", data=output.getvalue(), file_name="Master_File_All_CDR.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            st.caption("💾 The file will be saved in your browser's Download folder. If it goes to C:, set your browser's download location to Downloads (Chrome: Settings → Downloads → Location).")
