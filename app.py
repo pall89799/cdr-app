@@ -478,7 +478,7 @@ def download_section(final, filename):
     _net0 = "ALL" if _multi_net else (_nets[0] if _nets else "")
     _dt0 = pd.to_datetime(final["Date"], format="%d-%m-%y", errors="coerce") if "Date" in final.columns else pd.Series([], dtype="datetime64[ns]")
     _per0 = f"{_dt0.min().strftime('%d-%m-%y')} to {_dt0.max().strftime('%d-%m-%y')}" if len(_dt0) and _dt0.notna().any() else ""
-    _gen0 = _now_pkt("%d-%m-%y %H:%M")
+    _gen0 = pd.Timestamp.now().strftime("%d-%m-%y %H:%M")
     _ov_rows = []
     _ov_rows.append([f"BTS Analysis - {_a0}", ""])
     _ov_rows.append([f"Period: {_per0}  |  Generated: {_gen0}  |  Network: {_net0}", ""])
