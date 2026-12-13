@@ -144,9 +144,9 @@ st.sidebar.markdown(
     section[data-testid="stSidebar"] { background: linear-gradient(180deg, #060D24 0%, #0A1633 60%, #0E2A52 100%); }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] > div { display: flex; flex-direction: column; gap: 10px; }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] label { border-radius: 10px; padding: 12px 12px; color: white !important; font-weight: 800; font-size: 15px; }
-    section[data-testid="stSidebar"] div[data-testid="stRadio"] label:nth-of-type(1) { background: linear-gradient(90deg, #0B3D91, #1E6BFF); }
-    section[data-testid="stSidebar"] div[data-testid="stRadio"] label:nth-of-type(2) { background: linear-gradient(90deg, #00B894, #FF7A00); }
-    section[data-testid="stSidebar"] div[data-testid="stRadio"] label:nth-of-type(3) { background: linear-gradient(90deg, #6C2BD9, #00B8D4); }
+    section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > div:nth-child(1) label { background: linear-gradient(90deg, #0B3D91, #1E6BFF) !important; }
+    section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > div:nth-child(2) label { background: linear-gradient(90deg, #00B894, #FF7A00) !important; }
+    section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > div:nth-child(3) label { background: linear-gradient(90deg, #6C2BD9, #00B8D4) !important; }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] label > div:first-child { display: none; }
     </style>
     <div style="text-align:center; padding: 6px 0 10px 0;">
