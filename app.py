@@ -141,7 +141,8 @@ st.markdown(
 st.sidebar.markdown(
     """
     <style>
-    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #060D24 0%, #0A1633 60%, #0E2A52 100%); }
+    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #060D24 0%, #0A1633 60%, #0E2A52 100%); border: none !important; box-shadow: none !important; }
+    section[data-testid="stSidebar"] > div { display: flex; flex-direction: column; justify-content: center; height: 110%; }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] > div { display: flex; flex-direction: column; gap: 10px; }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] label { border-radius: 10px; padding: 12px 12px; color: white !important; font-weight: 800; font-size: 15px; }
     section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > div:nth-child(1) label { background: linear-gradient(90deg, #0B3D91, #1E6BFF) !important; }
