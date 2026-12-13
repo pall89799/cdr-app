@@ -641,7 +641,7 @@ if _VIEW_CODE in ("INFOFINDER", "BULK"):
         _SHOW_BULK = True
 
     if _SHOW_SINGLE:
-        st.subheader("Search From Mobile / CNIC - SQL + All Files")
+        st.subheader("Search From Mobile / CNIC")
         m = st.text_input("Enter Mobile or CNIC - 0300..., 300..., 92300... or 13-digit CNIC", key="m1")
         if st.button("🔍 SEARCH", key="b1", use_container_width=True):
             if not m.strip():
