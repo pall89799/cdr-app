@@ -69,7 +69,7 @@ if not st.session_state.logged_in:
     st.markdown("<div class='login-title'>CDR ANALYSIS</div><div class='login-sub'>ONLY FOR LEAs</div>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div class="warn-box">⚠ RESTRICTED ACCESS - AUTHORIZED PERSONNEL ONLY<br/>For system access, contact administrator.</div>
+        <div class="box">⚠ RESTRICTED ACCESS - AUTHORIZED PERSONNEL ONLY<br/>For system access, contact administrator.</div>
         <div class="urdu-line">یہ سسٹم صرف مجاز پولیس اہلکاروں کے لیے ہے</div>
         """,
         unsafe_allow_html=True,
