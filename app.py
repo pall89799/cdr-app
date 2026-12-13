@@ -128,29 +128,6 @@ _welcome_name = _u.get("name", "")
 _welcome_mobile = _u.get("mobile", "")
 _welcome_initial = (_welcome_name.strip()[:1] or "?").upper()
 
-# ---------------- ADMIN - Pending Approvals (sirf admin ko nazar aayega) ----------------
-if _u.get("role") == "admin" or _welcome_mobile == _WRAPPER_ADMIN_MOBILE:
-    _all_users = _load_users()
-    _pending = [u for u in _all_users.values() if u.get("status") == "pending"]
-    st.markdown("### 👑 ADMIN - Pending Approvals")
-    if not _pending:
-        st.success("No pending requests")
-    else:
-        for _p in _pending:
-            st.markdown(f"**{_p.get('name', '')} | {_p.get('mobile', '')} | CNIC: {_p.get('cnic', '')}**")
-            st.code(_p.get("device_code", ""))
-            _ac1, _ac2 = st.columns(2)
-            with _ac1:
-                if st.button(f"✅ Approve {_p.get('name', '')}", key=f"ap_{_p.get('mobile', '')}"):
-                    _all_users[_p.get("mobile", "")]["status"] = "approved"
-                    _save_users(_all_users)
-                    st.rerun()
-            with _ac2:
-                if st.button(f"❌ Reject {_p.get('name', '')}", key=f"rj_{_p.get('mobile', '')}"):
-                    _all_users.pop(_p.get("mobile", ""), None)
-                    _save_users(_all_users)
-                    st.rerun()
-
 st.markdown(
     f"""
     <div style="background: linear-gradient(90deg, #0B3D91 0%, #1E6BFF 35%, #00B894 70%, #FF7A00 100%); padding: 12px 18px; border-radius: 12px; color: white; font-size: 19px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,0.25);">
