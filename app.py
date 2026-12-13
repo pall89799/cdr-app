@@ -62,7 +62,7 @@ if not st.session_state.logged_in:
         button[data-testid="stTab"] { font-weight: 800 !important; font-size: 16px !important; color: #0B3D2E !important; }
         button[data-testid="stTab"][aria-selected="true"] { color: #046A38 !important; border-bottom: 3px solid #046A38 !important; }
         </style>
-        <div class="hazard"></div>
+        <div class="hazard"></div>Admin-03000508387 IFC RWP
         """,
         unsafe_allow_html=True,
     )
