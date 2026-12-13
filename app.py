@@ -1019,7 +1019,7 @@ elif _VIEW_CODE == "CDR":
             margin-bottom: 18px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        .police-header h1 { color: white !important; font-size: 36px !important; margin: 0 !important; font-weight: 700; }
+        .police-header h1 { color: white !important; font-size: 30px !important; margin: 0 !important; font-weight: 700; }
         .police-header p { color: #C5A880 !important; font-size: 13px !important; margin: 2px 0 0 0 !important; font-weight: 600; letter-spacing: 1px; }
         .header-right { text-align: right; color: white; font-size: 13px; }
         .header-badge { background: #C5A880; color: #0B2C4A; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 12px; }
@@ -1042,7 +1042,7 @@ elif _VIEW_CODE == "CDR":
     </div>
     """, unsafe_allow_html=True)
 
-    # ===== 1. SAB SE OPER - URDU WALI PATTI =====
+    # ===== 1. SAB SE OPER =====
     st.markdown("""
     <div style="background:#4a0000; color:white; padding:14px 10px; border-bottom:4px solid #FFC107; overflow:hidden; text-align:center;">
     <marquee direction="left" scrollamount="5" style="font-family:Arial, sans-serif; font-size:20px; line-height:1.6;">
