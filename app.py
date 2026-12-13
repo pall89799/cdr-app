@@ -159,7 +159,7 @@ st.sidebar.markdown(
 )
 _VIEW_LABEL = st.sidebar.radio(
     "SELECT TOOL",
-    ["🔍 InfoFinder", "📊 CDR Analyser", "📦 Bulk Search"],
+    ["📊 CDR Analyser", "🔍 InfoFinder", "📦 Bulk Search"],
     index=0,
     key="main_view",
     label_visibility="collapsed",
