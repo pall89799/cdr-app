@@ -207,7 +207,7 @@ if _VIEW_CODE in ("INFOFINDER", "BULK"):
 
     # st.set_page_config(page_title="CDR Search", layout="wide")
     st.markdown("<h2 style='text-align:center;color:#0B4F9C'>MOBILE / CNIC SEARCH ENGINE</h2>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align:center'>Search Mobile No & Picture</p>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center;color:#0C9F8C'>Search Mobile No & Picture</p>", unsafe_allow_html=True)
 
     # ---------- Clean ----------
     def clean_mobile(m):
