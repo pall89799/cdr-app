@@ -1082,7 +1082,7 @@ elif _VIEW_CODE == "CDR":
 
         with pending_right:
             pending = supabase.table("users").select("*").eq("status", "pending").execute()
-            st.markdown("<h2 style='font-size:32px; color:#0B3D91; font-weight:bold;'>Pending Requests</h2>", unsafe_allow_html=True)
+            st.markdown("<h2 style='font-size:32px; color:#0D3D91; font-weight:bold;'>Pending Requests</h2>", unsafe_allow_html=True)
             if not pending.data:
                 st.success("No pending requests")
             for p in pending.data:
