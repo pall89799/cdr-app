@@ -429,7 +429,7 @@ if _VIEW_CODE in ("INFOFINDER", "BULK"):
                 if len(results) >= 50:
                     break
             # ---------- PTCL - sirf jab main tables me na mile, warna extra query se slow hota tha ----------
-            if not results:
+            if True:  # PTCL hamesha dhoondo - mobile tables me milne par bhi
                 try:
                     if is_cnic:
                         _pwhere = "[CNIC_NTN] IN (" + ",".join("?" for _ in vals) + ")"
