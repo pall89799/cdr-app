@@ -4,3 +4,5 @@ openpyxl
 supabase
 pyodbc
 sqlalchemy
+xlrd>=2.0.2
+python-calamine
