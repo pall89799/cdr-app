@@ -79,7 +79,7 @@ if not st.session_state.logged_in:
     st.markdown(
         """
         
-        <div class="urdu-line">یہ سسٹم صرف مجاز پولیس اہلکاروں کے لیے ہے</div>
+        <div class="urdu-line">یہ سسٹم صرف مجاز پولیس افسران کے لیے ہے</div>
         """,
         unsafe_allow_html=True,
     )
