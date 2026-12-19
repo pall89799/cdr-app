@@ -1146,13 +1146,13 @@ if _VIEW_CODE in ("INFOFINDER", "BULK"):
                 mm = clean_mobile(m)
                 if len(mm) == 13 and mm.isdigit():
                     #st.info("13 digits detected - Searching as CNIC")
-                    with st.spinner("Searching by CNIC in SQL..."):
+                    with st.spinner("Searching by CNIC..."):
                         res = search_sql(mm, is_cnic=True)
                         st.session_state["_single_res"] = res
                         st.session_state["_last_single_cnic"] = mm
                         st.session_state["_single_is_cnic"] = True
                 else:
-                    with st.spinner("Searching by Mobile in SQL..."):
+                    with st.spinner("Searching by Mobile..."):
                         res = search_sql(m, is_cnic=False)
                         st.session_state["_single_res"] = res
                         st.session_state["_single_is_cnic"] = False
